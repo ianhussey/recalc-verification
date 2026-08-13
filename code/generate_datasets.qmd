@@ -1,0 +1,755 @@
+---
+title: "Generate datasets for use in stats packages"
+author: "Beni & Ian Hussey"
+date: today
+format:
+  html:
+    embed-resources: true 
+    toc: true
+    toc-location: right
+    toc_float: true
+    code-fold: true
+    code-overflow: wrap
+    code-tools: true
+    warning: false
+    df-print: kable
+    theme:
+      light: cosmo
+      dark: darkly
+    highlight-style:
+      light: breeze
+      dark: dracula
+    include-in-header:
+      text: |
+        <style>
+          .kable-table table { width: 70%; margin: 0 auto; }
+          .quarto-color-scheme-toggle::after { content: " Dark mode"; font-family: sans-serif; font-size: 0.85em; }
+        </style>
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+
+# load packages
+
+library(tidyverse)
+library(janitor)
+library(recalc)
+library(easystats)
+
+
+options(scipen = 999)
+
+
+# data sets produced by claude
+
+# ============================================================
+# SELECTION CRITERION FOR WHAT GETS WRITTEN TO DISK
+# ============================================================
+#
+# Only data sets that are *informative* for testing statistical software are
+# written to ../data/raw. Informative means the data set does at least one of:
+#
+#   (a) differentiates between analytic METHODS -- the nine choices a 2x2 test
+#       can make (Pearson, Yates, Edwards, N-1/Campbell, likelihood-ratio G,
+#       Fisher minlike, Fisher doubling, and the two mid-p conventions) return
+#       values a user could actually tell apart at the precision software prints;
+#   (b) differentiates between RESULTS -- those methods land on opposite sides
+#       of alpha = .05, so the choice of method changes the conclusion;
+#   (c) provokes ERRORS or degenerate output -- NaN, Inf, self-contradictory
+#       reporting, silent failures, or loss of precision.
+#
+# A data set that meets none of these is not an edge case in any useful sense,
+# however extreme it looks. That is why DATASET 4 and DATASET 10 have been
+# retired below (see the annotation on each).
+#
+# The key empirical finding behind this criterion, from the live collection
+# pass documented in data/results/web_calculator_collection_notes.md:
+#
+#   Only three tables in the whole set ever change the conclusion, and two of
+#   them are the tables taken from the online-calculator comparison document.
+#   On dat_04, dat_05, dat_10 and dat_02 all nine methods return "p < .0001" --
+#   every analytic choice agrees, so the table cannot identify which method a
+#   tool used.
+#
+# dat_02 and dat_05 are retained anyway, but under criterion (c) rather than
+# (a) or (b): they are robustness probes, not method probes. dat_05 in
+# particular is the single most productive table in the collection for catching
+# broken output -- it exposed Statulator's "(NaN, Infinity)" confidence
+# interval, SocSciStatistics printing "p-value = 0.000000" while its own prose
+# said "p = < 0.001", statpages' NaN odds-ratio bound, and a far-upper-tail
+# approximation shared by Statskingdom and LibreTexts that differs from
+# {recalc} by 1.5e-5 relative. None of that surfaces on a well-behaved table.
+#
+# dat_04 and dat_10 have no such excuse: they are both simply "very large
+# effect", they duplicate each other, and the rounded-statistic defect that
+# affects several real calculators is invisible on them until the 10th decimal
+# place -- which no site prints.
+#
+# ============================================================
+
+
+# ============================================================
+# DATASET 1: Near-zero cell in the 2x2 table
+# Forces chi-square expected counts well below 5 in one cell,
+# so Yates-corrected vs uncorrected chi-square diverge sharply,
+# and exact (Fisher) vs asymptotic tests would also disagree.
+# cond_1: 46 vs 4. Among the 4 "rare" cases, 3 have cond_2 == 1
+# and 1 has cond_2 == 0, giving a 2x2 table with one cell = 1.
+# ============================================================
+
+test_dat_01 <- tibble(
+  id     = 1:50,
+  cond_1 = c(rep(0, 46), rep(1, 4)),
+  cond_2 = c(rep(0, 23), rep(1, 23), 0, 1, 1, 1)
+)
+
+
+# ============================================================
+# DATASET 2: Perfect separation / structural zero cell
+# cond_1 == 1 always has cond_2 == 1 (one empty cell entirely).
+# Chi-square is technically undefined/unstable here; continuity-
+# corrected vs uncorrected and N vs N-1 versions diverge a lot.
+#
+# RETAINED 13 Aug 2026 under criterion (c) only -- it is a robustness probe,
+# not a method probe. [[10, 9], [0, 31]], chi-square = 20.39, p = 6.3e-6.
+# VERDICT FLIPS AT alpha = .05: 0 of 36. DISTINCT p-VALUES AT 3 dp: 1. It
+# cannot identify which method a tool used, and 7 of the 15 values collected
+# for it in the live pass were censored to "0.000". Its value is that it tests
+# whether a tool accepts a structural zero at all, and what it says when it
+# does (every tool tested accepted it silently, with no warning). This is the
+# marginal case in the set -- if the set needs pruning further, drop this one
+# before dat_05, which provokes strictly more interesting failures.
+# ============================================================
+
+set.seed(42)
+test_dat_02 <- tibble(
+  id     = 1:50,
+  cond_1 = rbinom(50, 1, 0.5)
+) %>%
+  mutate(cond_2 = if_else(cond_1 == 1, 1L, rbinom(n(), 1, 0.5)))
+
+
+# ============================================================
+# DATASET 3: Extremely unbalanced group sizes (48 vs 2) AND a
+# mean difference between groups, combined with unequal
+# variances. Tiny n in one t-test group plus unequal variances
+# -> Student's t and Welch's t give very different df, SEs, and
+# can disagree on statistical significance.
+# Group 0 (n=48): mean = 18/48 = 0.375
+# Group 1 (n=2):  mean = 1.0 (both successes; zero variance)
+# ============================================================
+
+test_dat_03 <- tibble(
+  id     = 1:50,
+  cond_1 = c(rep(0, 48), rep(1, 2)),
+  cond_2 = c(rep(0, 30), rep(1, 20))
+)
+
+
+# ============================================================
+# DATASET 4: RETIRED 13 Aug 2026 -- not written to disk.
+#
+# Heteroscedasticity injected via near-constant cond_2 in one group.
+# The original rationale was a t-test one: "the classic case where Student's t
+# (pooled variance) and Welch's t (separate variances) sharply disagree".
+# That rationale does not transfer. cond_1 and cond_2 are binary, so all that
+# survives is a 2x2 of counts, [[24, 1], [9, 16]], and a contingency table has
+# no within-group variance to be heteroscedastic about. What the table actually
+# is, is a very large effect.
+#
+# Why that makes it uninformative, measured rather than asserted:
+#
+#   - chi-square = 20.05, p = 7.5e-6. All nine analytic choices (Pearson,
+#     Yates, Edwards, N-1, G, Fisher minlike/doubling, both mid-p) return
+#     "p < .0001". VERDICT FLIPS AT alpha = .05: 0 of 36 method pairs.
+#     DISTINCT p-VALUES AT 3 dp: 1. The table therefore cannot identify which
+#     method a tool implemented, which is the main thing these data sets exist
+#     to do.
+#   - The rounded-statistic defect found in several live calculators (they take
+#     the chi-square tail of the value they DISPLAY rather than the value they
+#     computed) does not change p here until the 10th decimal place. No web
+#     calculator prints that many digits, so the defect is undetectable on it.
+#   - It is a near-duplicate of DATASET 10, which is also just "very large
+#     effect" and equally uninformative.
+#
+# Kept here as a record of what was tried and why it was dropped. Historical
+# values collected for it remain in data/results/output_of_other_software.csv
+# and data/results/web_calculator_raw_log.csv.
+# ============================================================
+
+# set.seed(42)
+# test_dat_04 <- tibble(
+#   id     = 1:50,
+#   cond_1 = c(rep(0, 25), rep(1, 25)),
+#   cond_2 = c(rep(0, 24), 1, rbinom(25, 1, 0.5))
+# )
+
+
+# ============================================================
+# DATASET 5: Ties / degenerate variance in BOTH groups
+# (cond_2 is constant within each group, but the constants
+# differ between groups) -> variance = 0 in both groups.
+# Produces t = Inf / NaN depending on implementation choices,
+# an important edge case for any "recalculate the test" tool.
+#
+# RETAINED 13 Aug 2026 under criterion (c), and it earns it. As a METHOD probe
+# it is useless -- [[25, 0], [0, 25]], perfect association, VERDICT FLIPS: 0 of
+# 36, DISTINCT p-VALUES AT 3 dp: 1, and 13 of the 19 values collected for it
+# were censored to "0", "0.000000", "< 0.0001" or "<1e-10". As an ERROR probe
+# it is the most productive table in the whole collection. It exposed:
+#   - Statulator printing a 95% CI of "(NaN, Infinity)";
+#   - SocSciStatistics printing "p-value = 0.000000" in its results field while
+#     the prose directly below said "p = < 0.001";
+#   - statpages.info printing an odds-ratio CI lower bound of "NaN" while its
+#     own "verification of computational accuracy" self-check still read 1.0;
+#   - a far-upper-tail approximation shared by Statskingdom (1.537436845e-12)
+#     and LibreTexts (1.5374368445009168e-12) that agrees between those two to
+#     ten digits but differs from {recalc} (1.5374597944280347e-12) by 1.5e-5
+#     relative -- i.e. a property of a common JS approach, not one site's bug.
+# ============================================================
+
+test_dat_05 <- tibble(
+  id     = 1:50,
+  cond_1 = c(rep(0, 25), rep(1, 25)),
+  cond_2 = c(rep(0, 25), rep(1, 25))
+)
+
+
+# ============================================================
+# DATASET 6: One group entirely missing (cond_1 has only one
+# level) -- a malformed/edge input that a recalc function might
+# handle (or error on) differently depending on whether it
+# checks factor levels strictly.
+# ============================================================
+
+set.seed(42)
+test_dat_06 <- tibble(
+  id     = 1:50,
+  cond_1 = rep(0, 50),
+  cond_2 = rbinom(50, 1, 0.5)
+)
+
+# ============================================================
+# DATASET 7: Small N (n = 8) with a 2x2 table that has small
+# expected counts in ALL cells. Classic scenario where Yates'
+# continuity correction is "recommended" but changes the
+# conclusion (significant -> non-significant or vice versa).
+# ============================================================
+
+test_dat_07 <- tibble(
+  id     = 1:8,
+  cond_1 = c(0,0,0,0,1,1,1,1),
+  cond_2 = c(0,0,1,1,1,1,1,0)
+)
+
+
+# ============================================================
+# DATASET 8: Exact 50/50 balance with NO association at all in
+# cond_1, but cond_2 perfectly alternates 0,1,0,1,... -> tests
+# whether recalculated chi-square/t-test agree on a true null
+# under perfectly regular (non-random-looking) data. Useful as
+# a "GRIM-style" check: suspiciously patterned data.
+# ============================================================
+
+test_dat_08 <- tibble(
+  id     = 1:50,
+  cond_1 = rep(c(0, 1), 25),
+  cond_2 = rep(c(0, 1), 25)
+)
+
+
+# ============================================================
+# DATASET 9: RENAMED 13 Aug 2026, dat_09_duplicated_ids ->
+# dat_09_doubled_counts, because the old name promised something the file on
+# disk does not contain.
+#
+# The original intent was duplicated participants (the same id appearing twice,
+# as from a data entry error). But the final `mutate(id = row_number())`
+# renumbers every row, so the id-level duplication is destroyed before the csv
+# is written and cannot be recovered from it. It would also be invisible to a
+# 2x2 test of counts even if it survived.
+#
+# What DOES survive is worth keeping, and is what the new name describes: the
+# table is exactly twice its base table, [[2, 7], [8, 8]] -> [[4, 14], [16, 16]],
+# N = 50. That turns out to be one of only three tables in the set where the
+# analytic choice changes the conclusion:
+#
+#   pearson .0543  yates .1044  n1 .0568  G .0491
+#   fisher .0742   fisher_doubling .1010  midp .0547  midp_sas .0620
+#
+#   VERDICT FLIPS AT alpha = .05: 8 of 36. The likelihood-ratio G test is the
+#   only method below .05 -- so this table separates a G-test implementation
+#   from every other implementation by the VERDICT, not just by the digits.
+#   DISTINCT p-VALUES AT 3 dp: 9 of 9, i.e. it fingerprints all nine methods.
+#
+# Being exactly 2x a base table also makes it a natural test of whether the
+# N-1 (Campbell) adjustment scales correctly with N. If that becomes useful,
+# add [[2, 7], [8, 8]] as a companion data set and compare the pair.
+# ============================================================
+
+set.seed(42)
+test_dat_09_base <- tibble(
+  id     = 1:25,
+  cond_1 = rbinom(25, 1, 0.5),
+  cond_2 = rbinom(25, 1, 0.5)
+)
+test_dat_09 <- bind_rows(test_dat_09_base, test_dat_09_base) %>%  # every participant duplicated
+  mutate(id = row_number())
+
+
+# ============================================================
+# DATASET 10: RETIRED 13 Aug 2026 -- not written to disk.
+#
+# Large, extremely lopsided association, [[17, 8], [2, 23]]. The original
+# rationale was that it "becomes numerically unstable / borderline depending on
+# correction & variance-pooling choices". It does not. It is borderline in
+# neither sense: it is simply a very large effect, and every method agrees.
+#
+#   - chi-square = 19.10, p = 1.2e-5. VERDICT FLIPS AT alpha = .05: 0 of 36.
+#     DISTINCT p-VALUES AT 3 dp: 1 -- all nine methods print as "0.000".
+#   - Rounded-statistic defect invisible until the 10th decimal place.
+#   - Numerically identical in character to DATASET 4; the two contribute the
+#     same (absent) information twice.
+#
+# The general point, which is the reason both were removed: only three tables
+# in the whole set ever change the conclusion, and two of them are the tables
+# taken from the online-calculator comparison document. On dat_04, dat_05,
+# dat_10 and dat_02 all nine methods return "p < .0001" -- every analytic
+# choice agrees, so the table cannot identify which method a tool used.
+# dat_02 and dat_05 survive only because they provoke degenerate OUTPUT
+# (criterion (c) above); dat_04 and dat_10 do not even do that.
+#
+# A further practical problem specific to this region of the space: where p is
+# this small, tools censor it. Across the live collection, 13 of the 19 values
+# recorded for dat_05 and 7 of the 15 for dat_02 were printed as "0", "0.000",
+# "0.000000", "< 0.0001" or "<1e-10" -- so even the separation that does exist
+# mathematically is destroyed before a user can read it.
+#
+# Kept here as a record. Historical values remain in
+# data/results/output_of_other_software.csv and web_calculator_raw_log.csv.
+# ============================================================
+
+# set.seed(42)
+# test_dat_10 <- tibble(
+#   id     = 1:50,
+#   cond_1 = c(rep(0, 25), rep(1, 25))
+# ) %>%
+#   mutate(cond_2 = if_else(
+#     cond_1 == 0,
+#     rbinom(50, 1, 0.10),   # group 0: almost always 0
+#     rbinom(50, 1, 0.90)    # group 1: almost always 1
+#   ))
+
+
+# ============================================================
+# DATASETS 11 and 12: the two reference tables used throughout
+# data/results/online-calculators-chisquare-method-comparison.md,
+# recreated here as individual-level data so that the online
+# calculators' published results can be compared against recalc.
+# Unlike the data sets above these are not edge cases in the
+# numerical sense; they were chosen in that document because
+# they separate the *methods* that different tools implement.
+# ============================================================
+
+# helper: individual level data from the four cells of a 2x2 table,
+# entered in the same order as the source document, i.e. [[a, b], [c, d]]
+# where a = cond_1 0 & cond_2 0, b = cond_1 0 & cond_2 1, etc.
+
+tibble_from_2x2 <- function(a, b, c, d) {
+  tibble(
+    id     = seq_len(a + b + c + d),
+    cond_1 = c(rep(0, a + b), rep(1, c + d)),
+    cond_2 = c(rep(0, a), rep(1, b), rep(0, c), rep(1, d))
+  )
+}
+
+# Table A: [[15, 5], [8, 12]], N = 40
+# chosen because Pearson (p = .025) and Yates (p = .055) fall on
+# opposite sides of .05, so a tool's choice of continuity correction
+# flips the significance verdict
+test_dat_11 <- tibble_from_2x2(15, 5, 8, 12)
+
+# Table B: [[8, 2], [1, 5]], N = 16
+# chosen because the three two-sided Fisher conventions diverge:
+# minlike (.035), doubling (.049) and mid-p (.023)
+test_dat_12 <- tibble_from_2x2(8, 2, 1, 5)
+
+
+# ============================================================
+# PROBE-1 and PROBE-2: added to this script 13 Aug 2026.
+#
+# These are the two tables constructed for the precision-probe work in
+# data/results/cowork-brief-web-calculators.md. They were previously the
+# highest-value tables in the whole project and yet existed ONLY as numbers in
+# that brief and in web_calculator_raw_log.csv -- not generated here, not
+# version controlled as data, and not present in output_of_recalc.csv. That was
+# the largest gap in the data pipeline and this closes it.
+#
+# They are deliberately NOT near alpha, so they produce 0 verdict flips. That
+# is by design and is not a defect: they exist for a different axis entirely,
+# namely detecting the arithmetic defect in which a calculator computes the
+# p-value from the rounded chi-square statistic it DISPLAYS rather than from the
+# one it computed. Every expected count is above 7.6 so small-count gating
+# cannot trigger, and both p-values sit far from .05 so nothing looks borderline
+# or invites a silent switch to Fisher.
+#
+# PROBE-1 is the sharpest instrument in the set for that defect:
+#   Pearson chi-square = 0.17463638947, and the competing hypotheses separate
+#   at the 4th decimal place, which nearly every calculator prints:
+#     exact 0.6760 | 4 dp 0.6761 | 3 dp 0.6757 | 2 dp 0.6801
+#   Its YATES row separates at the 3rd decimal place, which is what makes it the
+#   only table able to classify a tool that prints just 3 dp:
+#     exact 0.923  | 4 dp 0.923  | 3 dp 0.924  | 2 dp 0.920
+#
+# Full reference values (Pearson, Yates, N-1, G, Fisher minlike, Fisher
+# doubling, mid-p, mid-p SAS):
+#   probe_1  .6760 .9232 .6799 .6757 .7547 .9247 .6387 .6928
+#   probe_2  .3138 .4816 .3190 .3109 .3739 .4835 .3001 .3360
+#
+# The names must stay exactly "probe_1" and "probe_2": they are the join keys
+# already used in web_calculator_raw_log.csv.
+# ============================================================
+
+# PROBE-1: [[7, 11], [10, 12]], N = 40, min expected count 7.65
+test_probe_1 <- tibble_from_2x2(7, 11, 10, 12)
+
+# PROBE-2: [[6, 14], [12, 15]], N = 47, min expected count 7.66
+test_probe_2 <- tibble_from_2x2(6, 14, 12, 15)
+
+
+# ============================================================
+# DATASETS 13-16: added 13 Aug 2026 to cover method pairs that no existing
+# table separates BY VERDICT.
+#
+# Table A already flips Pearson against Yates across .05, and Table B already
+# separates the Fisher conventions by value. But several distinctions that
+# matter in practice are invisible in the current set, because the methods
+# concerned happen to land on the same side of .05 in every table available.
+# These four were found by exhaustively searching all 2x2 tables with N <= 48
+# for the specific pairs that were missing.
+#
+# All four keep every expected count at or above 5 (except dat_15, deliberately)
+# so that the small-expected-count gating some calculators apply will not refuse
+# them. Reference values below are exact, from an independent implementation;
+# they are predictions to test software against, not results read from software.
+# ============================================================
+
+# ------------------------------------------------------------
+# DATASET 13: N-1 (Campbell) and Pearson land on OPPOSITE sides of .05.
+# [[3, 9], [10, 6]], N = 28, min expected 5.57.
+#
+#   pearson .0490 (significant)   n1 .0532 (NOT significant)
+#   yates .1127   G .0453   fisher .0671   fisher_doubling .1107
+#   midp .0435    midp_sas .0636
+#   VERDICT FLIPS: 18 of 36.   DISTINCT p AT 3 dp: 9 of 9.
+#
+# Why it is needed: MedCalc uses the N-1 chi-square, and Table A cannot expose
+# the consequence because there Pearson (.0252) and N-1 (.0271) are BOTH
+# significant. Here a MedCalc user and a Pearson user reach opposite
+# conclusions from the same counts.
+# ------------------------------------------------------------
+
+test_dat_13 <- tibble_from_2x2(3, 9, 10, 6)
+
+
+# ------------------------------------------------------------
+# DATASET 14: likelihood-ratio G and Pearson land on OPPOSITE sides of .05.
+# [[3, 9], [11, 7]], N = 30, min expected 5.60.
+#
+#   G .0482 (significant)   pearson .0521 (NOT significant)
+#   yates .1167   n1 .0562   fisher .0717   fisher_doubling .1146
+#   midp .0476    midp_sas .0665
+#   VERDICT FLIPS: 14 of 36.
+#
+# Why it is needed: the likelihood-ratio G test is the one {recalc} method with
+# no independent confirmation from any external tool (see section 6b of
+# data/results/online-calculators-chisquare-method-comparison.md). If a G-test
+# implementation is ever found, this is the table that makes its behaviour
+# unmistakable rather than a 4th-decimal-place difference.
+# ------------------------------------------------------------
+
+test_dat_14 <- tibble_from_2x2(3, 9, 11, 7)
+
+
+# ------------------------------------------------------------
+# DATASET 15: the two Fisher two-sided conventions land on OPPOSITE sides of
+# .05, and so do the two mid-p conventions.
+# [[4, 4], [12, 1]], N = 21, min expected 1.90.
+#
+#   fisher minlike .0475 (significant)   fisher doubling .0949 (NOT)
+#   midp .0251 (significant)             midp_sas .0502 (NOT)
+#   pearson .0271   yates .0924   n1 .0310   G .0267
+#   VERDICT FLIPS: 20 of 36.
+#
+# Why it is needed: Table B separates minlike (.035) from doubling (.049) by
+# value, but both are significant there, so a reader who only sees "p < .05"
+# cannot tell them apart. Here the convention alone decides the conclusion.
+# Note the min expected count of 1.90 is intentional -- a table this small is
+# exactly where the Fisher conventions diverge, and it doubles as a test of
+# whether a tool warns or silently proceeds.
+# ------------------------------------------------------------
+
+test_dat_15 <- tibble_from_2x2(4, 4, 12, 1)
+
+
+# ------------------------------------------------------------
+# DATASET 16: maximum method disagreement with no small-count excuse, and
+# symmetric margins.
+# [[3, 8], [8, 3]], N = 22, min expected 5.50.
+#
+#   pearson .0330   yates .0881   n1 .0373   G .0299
+#   fisher .0861    fisher_doubling .0861   midp .0668   midp_sas .0475
+#   VERDICT FLIPS: 20 of 36, all expected counts >= 5.
+#
+# Why it is needed, two reasons:
+#   1. It ties Table A's 20 verdict flips while keeping every expected count
+#      above 5, so no calculator can decline to compute a chi-square for it.
+#   2. Its margins are symmetric, so the table has exactly one equally probable
+#      mirror table. That is the structure needed to probe the unexplained
+#      SocSciStatistics Fisher defect (it returned .031541 on Table A where six
+#      other tools returned .05355099). The tie-dropping hypothesis was tested
+#      and refuted on dat_07; this table varies that structure while staying
+#      well away from the small-count regime, which dat_07 does not.
+# ------------------------------------------------------------
+
+test_dat_16 <- tibble_from_2x2(3, 8, 8, 3)
+
+
+# ============================================================
+# THE MANIFEST: only informative data sets are written to disk
+#
+# Every entry below meets at least one of the three criteria stated at the top
+# of this script: it differentiates METHODS, it differentiates RESULTS at
+# alpha = .05, or it provokes ERRORS / degenerate output. Entries that met none
+# of them are commented out with the measured reason on each.
+#
+# Summary of what each one is for:
+#
+#   data set                      flips  distinct   role
+#                                 @.05   p @ 3 dp
+#   ---------------------------------------------------------------------
+#   dat_01_near_zero_cell            0       9      method fingerprint,
+#                                                   defect visible at 4 dp
+#   dat_02_structural_zero_cell      0       1      ERROR probe only (marginal)
+#   dat_03_unbalanced_48_2           0       8      method fingerprint,
+#                                                   defect visible at 3 dp,
+#                                                   small-count warning probe
+#   dat_05_zero_variance_both        0       1      ERROR probe (best in set)
+#   dat_07_tiny_n8_yates             0       6      Yates -> chi2 = 0, p = 1;
+#                                                   small-N warning probe
+#   dat_09_doubled_counts            8       9      G alone significant
+#   dat_11_table_a                  20       8      Pearson vs Yates flip
+#   dat_12_table_b                  14       9      Fisher conventions by value
+#   dat_13_n1_straddles_05          18       9      N-1 vs Pearson flip
+#   dat_14_g_straddles_05           14       8      G vs Pearson flip
+#   dat_15_fisher_conventions...    20       8      Fisher conventions by verdict
+#   dat_16_symmetric_margins        20       8      max flips, all exp >= 5,
+#                                                   symmetric margins
+#   probe_1                          0       8      rounded-statistic defect,
+#                                                   detectable at 3 dp
+#   probe_2                          0       9      rounded-statistic defect,
+#                                                   confirmatory
+#
+# "flips" counts how many of the 36 pairs of the nine analytic choices disagree
+# about significance at alpha = .05. "distinct p @ 3 dp" counts how many of the
+# nine methods a tool's printed output could tell apart. A data set scoring 0
+# and 1 respectively is retained only if it earns its place under criterion (c).
+# ============================================================
+
+test_datasets <- list(
+  dat_01_near_zero_cell        = test_dat_01,
+  dat_02_structural_zero_cell  = test_dat_02,
+  dat_03_unbalanced_48_2       = test_dat_03,
+  # dat_04_heteroscedastic     = test_dat_04, # RETIRED: 0 verdict flips, 1
+  #   distinct p at 3 dp, rounded-statistic defect invisible until the 10th
+  #   decimal place. All nine methods return "p < .0001", so the table cannot
+  #   identify which method a tool used. Near-duplicate of dat_10.
+  dat_05_zero_variance_both    = test_dat_05,
+  # dat_06_single_group_only     = test_dat_06, # does not work
+  dat_07_tiny_n8_yates         = test_dat_07,
+  # dat_08_regular_pattern       = test_dat_08, # same as 5
+  dat_09_doubled_counts        = test_dat_09,  # renamed, see note on DATASET 9
+  # dat_10_near_perfect_assoc  = test_dat_10, # RETIRED: same reason as dat_04.
+  #   0 verdict flips, 1 distinct p at 3 dp, defect invisible until the 10th
+  #   decimal place.
+  dat_11_table_a               = test_dat_11,
+  dat_12_table_b               = test_dat_12,
+  dat_13_n1_straddles_05       = test_dat_13,
+  dat_14_g_straddles_05        = test_dat_14,
+  dat_15_fisher_conventions_straddle_05 = test_dat_15,
+  dat_16_symmetric_margins     = test_dat_16,
+  probe_1                      = test_probe_1,
+  probe_2                      = test_probe_2
+)
+
+
+# write data sets to disk
+# paths are relative to this .qmd file (i.e., code/)
+
+dir_datasets <- "../data/raw"
+
+dir.create(dir_datasets, recursive = TRUE, showWarnings = FALSE)
+
+# helper: compare two data sets on the values that get written to csv
+same_as <- function(x, y) {
+  isTRUE(all.equal(
+    as.data.frame(mutate(x, across(everything(), as.integer))),
+    as.data.frame(mutate(y, across(everything(), as.integer)))
+  ))
+}
+
+iwalk(test_datasets, function(dat, name) {
+
+  file <- file.path(dir_datasets, paste0(name, ".csv"))
+
+  # if a version already exists, check the newly generated data reproduces it
+  # before overwriting it
+  if (file.exists(file)) {
+    existing <- read_csv(file, show_col_types = FALSE)
+    if (!same_as(dat, existing)) {
+      stop("Generated data set '", name, "' does not match the file already on disk (", file, ").")
+    }
+  }
+
+  write_csv(dat, file)
+
+  # round trip check: what was written reads back as what was generated
+  if (!same_as(dat, read_csv(file, show_col_types = FALSE))) {
+    stop("Data set '", name, "' did not round trip through ", file, ".")
+  }
+
+  cat("wrote & verified:", file, "\n")
+})
+
+
+# report any csv left on disk that is no longer in the manifest, so that
+# retired and renamed data sets do not linger and get picked up by something
+# else. deliberately reports rather than deletes: removing data is the user's
+# call, not this script's.
+
+stale <- setdiff(
+  basename(list.files(dir_datasets, pattern = "\\.csv$", full.names = TRUE)),
+  paste0(names(test_datasets), ".csv")
+)
+
+if (length(stale) > 0) {
+  cat("\nNOTE: these csv files are in", dir_datasets,
+      "but are no longer generated by this script.\n",
+      "They are retired (dat_04, dat_10) or renamed (dat_09_duplicated_ids ->",
+      "dat_09_doubled_counts). Delete them by hand if you want the folder to",
+      "match the manifest:\n")
+  cat(paste0("  ", stale, collapse = "\n"), "\n")
+}
+
+
+# function to extract p_values from recalc::recalc_chisq
+
+ex_p_recalc_chisq <- function(data, data_set_name) {
+  
+  # create contingency table and recalc_chisq
+  recalc_chi_p <- data %>%
+    # contingency table
+    janitor::tabyl(cond_1, cond_2) %>% 
+    select(2,3) %>% 
+    as.matrix() %>%
+    # recalc
+    recalc_chisq()
+
+  # extract p-values
+  p_values <- recalc_chi_p$p_results %>%
+    select(method,
+           p_unrounded) %>%
+    # wide format
+    pivot_wider(names_from = method,
+                values_from = p_unrounded) %>%
+    # get min, max and range (difference between min and max)
+    rowwise() %>%
+    mutate(min_p = min(c_across(everything()), na.rm = TRUE),
+           max_p = max(c_across(everything()), na.rm = TRUE),
+           diff_p = abs(min_p - max_p),
+           data_set = data_set_name) %>%
+    ungroup %>% 
+    relocate(data_set,
+             min_p,
+             max_p,
+             diff_p)
+    
+  p_values
+}
+
+
+# Quick sanity check of structure / counts for each dataset
+iwalk(test_datasets, function(dat, name) {
+  cat("\n---", name, "---\n")
+  print(dat %>% count(cond_1, cond_2))
+})
+
+
+# map list through function
+test_data_pvalues <- imap(test_datasets, ex_p_recalc_chisq) %>% 
+  list_rbind()
+
+view(test_data_pvalues)
+
+
+# write recalc's p-values to disk
+# same layout as data/results/output_of_other_software.csv: semicolon delimited,
+# one row per analysis, one column per data set
+#
+# NOTE on the retired data sets. output_of_recalc.csv is built from the manifest
+# above, so it will no longer carry dat_04_heteroscedastic or
+# dat_10_near_perfect_assoc columns, and dat_09 now appears as
+# dat_09_doubled_counts. data/results/output_of_other_software.csv still carries
+# the old dat_04, dat_09_duplicated_ids and dat_10 columns. Because
+# code/analysis.qmd joins the two on data_set with an inner join, those columns
+# will simply drop out of the comparison rather than error. That is the intended
+# outcome -- an agreement on a table where all nine methods return the same
+# answer is not evidence of anything -- but if you want the results folder to
+# match the manifest exactly, prune those columns from
+# output_of_other_software.csv and rename its dat_09 column by hand.
+#
+# probe_1 and probe_2 will appear in output_of_recalc.csv for the first time,
+# which is what finally makes the 28 probe values already sitting in
+# web_calculator_raw_log.csv comparable against {recalc} inside analysis.qmd.
+
+dir_results <- "../data/results"
+
+dir.create(dir_results, recursive = TRUE, showWarnings = FALSE)
+
+# canonical row order, so the file is stable across runs
+# (recalc returns p_results sorted by p-value, which differs between data sets)
+recalc_methods <- c("pearson",
+                    "yates",
+                    "n1_chisq",
+                    "likelihood_ratio",
+                    "wald_z",
+                    "fisher",
+                    "fisher_midp",
+                    "fisher_midp_sas",
+                    "fisher_central")
+
+output_of_recalc <- test_data_pvalues %>%
+  select(-min_p, -max_p, -diff_p) %>%
+  # long format: one row per data set * method
+  pivot_longer(cols = -data_set,
+               names_to = "analysis",
+               values_to = "p") %>%
+  mutate(analysis = factor(analysis, levels = recalc_methods),
+         data_set = factor(data_set, levels = names(test_datasets))) %>%
+  arrange(analysis, data_set) %>%
+  mutate(analysis = paste0("recalc_", analysis)) %>%
+  # one row per analysis, one column per data set
+  pivot_wider(names_from = data_set,
+              values_from = p)
+
+write_delim(output_of_recalc,
+            file.path(dir_results, "output_of_recalc.csv"),
+            delim = ";",
+            na = "NA")
+
+```
+
+

@@ -1,14 +1,30 @@
 ---
 title: "analysis"
-author: "author"
+author: "Beni & Ian Hussey"
 date: today
 format:
   html:
-    code-fold: true
-    highlight-style: haddock
-    theme: flatly
+    embed-resources: true
     toc: true
-    toc-location: left
+    toc-location: right
+    toc_float: true
+    code-fold: true
+    code-overflow: wrap
+    code-tools: true
+    warning: false
+    df-print: kable
+    theme:
+      light: cosmo
+      dark: darkly
+    highlight-style:
+      light: breeze
+      dark: dracula
+    include-in-header:
+      text: |
+        <style>
+          .kable-table table { width: 70%; margin: 0 auto; }
+          .quarto-color-scheme-toggle::after { content: " Dark mode"; font-family: sans-serif; font-size: 0.85em; }
+        </style>
 execute:
   warning: false
   message: false
@@ -22,11 +38,495 @@ options(scipen = 999)
 ```
 
 # Dependencies
+
 ```{r}
-# packages and setup here
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+
 ```
 
+# Data
+
+Three files, all in `data/results/` and all in the same layout: one row per
+analysis, one column per data set, semicolon delimited. Every column that is not
+a key column (`analysis`, and `source` where present) is a data set, whatever it
+is called — the set of data sets changes as the project adds and retires them,
+and the two probe tables are named `probe_1` and `probe_2` rather than `dat_*`.
+
+- `output_of_recalc.csv` is written by `code/generate_datasets.qmd` and holds
+  the p-values {recalc} returns for every test data set in `data/raw/`.
+- `output_of_other_software.csv` holds the p-values GraphPad Prism returns,
+  entered by hand. It was collected against an earlier version of the data set
+  list and still carries two data sets that have since been retired, plus one
+  under its former name; the coverage check below reconciles this.
+- `output_of_web_calculators.csv` holds the p-values reported in
+  `online-calculators-chisquare-method-comparison.md` for the two reference
+  tables used in that document (`dat_11_table_a` and `dat_12_table_b`),
+  transcribed from it. It has an extra `source` column because it covers
+  eleven different calculators. Its `scipy_reference` rows are not a web
+  calculator: they are the independent Python/SciPy values that document uses
+  as its ground truth.
+
+Values are read as character as well as numeric, because the number of
+significant digits a source reported is itself needed below: it sets the
+precision at which two results can meaningfully be compared.
+
+```{r}
+
+dir_results <- "../data/results"
+
+# number of significant digits in a number as it was written in the file,
+# e.g. "1.05929E-05" -> 6, "0.5" -> 1
+n_sig_digits <- function(x) {
+  digits <- x %>%
+    str_remove("^[+-]") %>%     # sign
+    str_remove("[eE].*$") %>%   # exponent
+    str_remove("[.]") %>%       # decimal point
+    str_remove("^0+")           # leading zeros
+  if_else(is.na(x), NA_integer_, nchar(digits))
+}
+
+# read one results file into long format. `analysis` and `source` are key
+# columns; EVERY other column is a data set. Do not narrow this to a name
+# pattern such as starts_with("dat_") -- the probe tables are named `probe_1`
+# and `probe_2`, and a pattern would silently drop them rather than fail.
+read_results <- function(file) {
+  read_delim(file,
+             delim = ";",
+             col_types = cols(.default = col_character())) %>%
+    pivot_longer(cols = -any_of(c("analysis", "source")),
+                 names_to = "data_set",
+                 values_to = "p_string") %>%
+    mutate(p = as.numeric(p_string),
+           digits = n_sig_digits(p_string)) %>%
+    # a source that did not report a given analysis for a given data set
+    filter(!is.na(p))
+}
+
+results_recalc <- read_results(file.path(dir_results, "output_of_recalc.csv"))
+
+results_other <- read_results(file.path(dir_results, "output_of_other_software.csv"))
+
+results_web <- read_results(file.path(dir_results, "output_of_web_calculators.csv"))
+
+# Prism was run before dat_09 was renamed (dat_09_duplicated_ids ->
+# dat_09_doubled_counts on 13 Aug 2026). Only the name changed: the 2x2 table is
+# still [[4, 14], [16, 16]], so the values collected under the old name still
+# apply. Without this the join below would drop them silently.
+results_other <- results_other %>%
+  mutate(data_set = recode(data_set,
+                           dat_09_duplicated_ids = "dat_09_doubled_counts"))
+
+```
+
+## Coverage
+
+The set of data sets is not fixed: some have been retired as uninformative,
+others added, and one renamed. The comparisons below are inner joins, so a data
+set a source covers but {recalc} does not is dropped silently — which is correct
+for a retired data set and a bug for a renamed one. The check below makes the
+difference visible rather than leaving it to be noticed.
+
+```{r}
+
+data_sets_recalc <- unique(results_recalc$data_set)
+
+coverage <- bind_rows(
+  results_other %>% distinct(data_set) %>% mutate(file = "output_of_other_software.csv"),
+  results_web %>% distinct(data_set) %>% mutate(file = "output_of_web_calculators.csv")
+) %>%
+  mutate(matched_in_recalc = data_set %in% data_sets_recalc)
+
+# data sets a source covers that recalc does not: retired, or a rename to fix
+unmatched <- coverage %>% filter(!matched_in_recalc)
+
+if (nrow(unmatched) == 0) {
+  cat("Every data set in every comparison file matches a data set in output_of_recalc.csv.")
+} else {
+  unmatched %>%
+    select(file, data_set) %>%
+    kable(caption = paste("Dropped from the comparisons: present in a comparison file,",
+                          "absent from output_of_recalc.csv.",
+                          "Expected for a retired data set; a rename to reconcile otherwise.")) %>%
+    kable_classic(full_width = FALSE)
+}
+
+```
+
+```{r}
+
+# the other direction: data sets recalc covers that nothing has been compared to
+tibble(data_set = data_sets_recalc) %>%
+  mutate(prism = data_set %in% results_other$data_set,
+         web_calculators = data_set %in% results_web$data_set,
+         compared_against = case_when(
+           prism & web_calculators ~ "both",
+           prism ~ "GraphPad Prism",
+           web_calculators ~ "online calculators",
+           TRUE ~ "nothing yet")) %>%
+  select(data_set, compared_against) %>%
+  kable(caption = "External comparison data available for each of recalc's data sets") %>%
+  kable_classic(full_width = FALSE)
+
+```
+
+# How agreement is judged
+
+Every comparison value here was read off another program's output, and is
+recorded to however many significant digits that program printed — as few as 2
+in places. An exact equality test would therefore be meaningless, and a fixed
+tolerance would be wrong at one end of the range of p-values or the other.
+
+Instead, for each comparison the number of significant digits actually present
+in the recorded value is counted, and the two are treated as agreeing if
+{recalc}'s p-value rounded to *that* precision is identical to it. Absolute and
+relative differences are reported alongside, as is whether the two agree about
+significance at alpha = .05.
+
+```{r}
+
+# compare one source's results against recalc's.
+# mapping: a data frame with columns `analysis` (the name used by the other
+# source), `analysis_recalc` (the name used by recalc), and `test` (a label).
+# joins are inner, so only analyses and data sets covered by both appear.
+compare_with_recalc <- function(results_source, mapping) {
+  results_source %>%
+    inner_join(mapping, by = "analysis") %>%
+    inner_join(results_recalc %>%
+                 select(analysis_recalc = analysis, data_set, p_recalc = p),
+               by = c("analysis_recalc", "data_set")) %>%
+    rename(p_source = p) %>%
+    mutate(p_recalc_rounded = signif(p_recalc, digits),
+           diff_absolute = abs(p_recalc - p_source),
+           diff_relative = diff_absolute / p_source,
+           # identical once recalc is rounded to the precision reported?
+           # the relative slack absorbs floating point representation only
+           agree = abs(p_recalc_rounded - p_source) <= 1e-12 * abs(p_source),
+           # do the two disagree about significance at the conventional threshold?
+           significant_recalc = p_recalc < .05,
+           significant_source = p_source < .05,
+           agree_on_significance = significant_recalc == significant_source)
+}
+
+# formatting helper for the tables below
+format_comparison <- function(comparison, ...) {
+  comparison %>%
+    transmute(...,
+              test,
+              data_set = str_remove(data_set, "^dat_[0-9]+_"),
+              digits,
+              p_recalc = formatC(p_recalc, format = "e", digits = 8),
+              p_source = formatC(p_source, format = "e", digits = 8),
+              diff_relative = formatC(diff_relative, format = "e", digits = 2),
+              agree,
+              agree_on_significance)
+}
+
+```
+
+# Comparison 1: GraphPad Prism
+
+Prism was run on the edge-case data sets. The two programs do not use the same
+names, and do not cover the same set of analyses; the pairs below are the
+analyses that are nominally the same test in both.
+
+```{r}
+
+mapping_other <- tribble(
+  ~test,                         ~analysis_recalc,  ~analysis,
+  "Pearson chi-square",          "recalc_pearson",  "graphpad_prism_chi_square_two_sided",
+  "Chi-square, Yates corrected", "recalc_yates",    "graphpad_prism_yates_continuity_correction_two_sided",
+  "Fisher's exact test",         "recalc_fisher",   "graphpad_prism_fischer_exact_two_sided"
+)
+
+mapping_other %>%
+  kable() %>%
+  kable_classic(full_width = FALSE)
+
+```
+
+Everything else is implemented by only one of the two, and so cannot be
+compared.
+
+```{r}
+
+bind_rows(
+  results_recalc %>%
+    distinct(analysis) %>%
+    filter(!analysis %in% mapping_other$analysis_recalc) %>%
+    mutate(source = "recalc only"),
+  results_other %>%
+    distinct(analysis) %>%
+    filter(!analysis %in% mapping_other$analysis) %>%
+    mutate(source = "GraphPad Prism only")
+) %>%
+  select(source, analysis) %>%
+  kable() %>%
+  kable_classic(full_width = FALSE)
+
+```
+
+Prism's one-sided results are excluded because {recalc} reports two-sided
+p-values only. For the chi-square tests these one-sided values are simply the
+two-sided value halved. That is legitimate arithmetic rather than a separate
+test: a 1 df chi-square is a squared z, so half the two-sided p is exactly the
+one-tailed p in the direction the effect actually went. It is only a valid
+one-sided *test* if that direction was predicted in advance, which the output
+cannot know. Prism's one-sided Fisher values, by contrast, are a genuine
+one-tailed exact test and not a halving.
+
+```{r}
+
+results_other %>%
+  select(analysis, data_set, p) %>%
+  filter(str_detect(analysis, "chi_square|yates")) %>%
+  mutate(sidedness = if_else(str_detect(analysis, "two_sided"), "two_sided", "one_sided"),
+         analysis = str_remove(analysis, "_(one|two)_sided$")) %>%
+  pivot_wider(names_from = sidedness, values_from = p) %>%
+  mutate(one_sided_equals_half_two_sided = abs(one_sided - two_sided / 2) <= 1e-9 * two_sided) %>%
+  count(analysis, one_sided_equals_half_two_sided) %>%
+  kable() %>%
+  kable_classic(full_width = FALSE)
+
+```
+
+```{r}
+
+comparison_other <- compare_with_recalc(results_other, mapping_other)
+
+comparison_other %>%
+  format_comparison() %>%
+  kable() %>%
+  kable_classic(full_width = FALSE) %>%
+  kable_styling(font_size = 12)
+
+```
+
+```{r}
+
+comparison_other %>%
+  summarize(n_comparisons = n(),
+            n_agree = sum(agree),
+            n_disagree = sum(!agree),
+            max_relative_difference = formatC(max(diff_relative), format = "e", digits = 2),
+            n_disagree_on_significance = sum(!agree_on_significance),
+            .by = test) %>%
+  kable() %>%
+  kable_classic(full_width = FALSE)
+
+```
+
+# Comparison 2: online calculators
+
+`online-calculators-chisquare-method-comparison.md` reports what a range of free
+web calculators return for two 2x2 tables, chosen there because they separate
+the methods those tools implement:
+
+- **Table A** (`dat_11_table_a`) = `[[15, 5], [8, 12]]`, N = 40. Pearson and
+  Yates fall on opposite sides of .05.
+- **Table B** (`dat_12_table_b`) = `[[8, 2], [1, 5]]`, N = 16. The three
+  two-sided Fisher conventions diverge.
+
+Both tables are reconstructed as individual-level data in
+`code/generate_datasets.qmd` and run through {recalc} like any other data set.
+
+## Matching the methods
+
+Which of {recalc}'s Fisher outputs corresponds to which convention is not
+obvious from the names, so it was established from Table B, where the
+conventions give visibly different answers: `recalc_fisher` returns the minlike
+value, `recalc_fisher_central` the doubling value, and `recalc_fisher_midp_sas`
+the mid-p value used in that document. `recalc_fisher_midp` is a fourth
+variant with no counterpart there.
+
+```{r}
+
+mapping_web <- tribble(
+  ~test,                          ~analysis_recalc,          ~analysis,
+  "Pearson chi-square",           "recalc_pearson",          "pearson",
+  "Chi-square, Yates corrected",  "recalc_yates",            "yates",
+  "Chi-square, N-1 (Campbell)",   "recalc_n1_chisq",         "n1_chisq",
+  "Likelihood ratio (G)",         "recalc_likelihood_ratio", "likelihood_ratio",
+  "Fisher exact, minlike",        "recalc_fisher",           "fisher_minlike",
+  "Fisher exact, doubling",       "recalc_fisher_central",   "fisher_doubling",
+  "Fisher exact, mid-p",          "recalc_fisher_midp_sas",  "fisher_midp"
+)
+
+mapping_web %>%
+  kable() %>%
+  kable_classic(full_width = FALSE)
+
+```
+
+Two of the reported analyses have no {recalc} counterpart and are excluded: the
+"Edwards" chi-square (a continuity correction of 1.0 rather than Yates' 0.5,
+implemented by `biomath.med.uth.gr`) and VassarStats' one-tailed Fisher test.
+
+```{r}
+
+results_web %>%
+  filter(!analysis %in% mapping_web$analysis) %>%
+  distinct(source, analysis) %>%
+  kable() %>%
+  kable_classic(full_width = FALSE)
+
+```
+
+## Results
+
+```{r}
+
+comparison_web <- compare_with_recalc(results_web, mapping_web)
+
+comparison_web %>%
+  format_comparison(source) %>%
+  arrange(source, test) %>%
+  kable() %>%
+  kable_classic(full_width = FALSE) %>%
+  kable_styling(font_size = 12)
+
+```
+
+Summarised by source:
+
+```{r}
+
+comparison_web %>%
+  summarize(n_comparisons = n(),
+            n_agree = sum(agree),
+            n_disagree = sum(!agree),
+            max_relative_difference = formatC(max(diff_relative), format = "e", digits = 2),
+            n_disagree_on_significance = sum(!agree_on_significance),
+            .by = source) %>%
+  arrange(desc(n_disagree), source) %>%
+  kable() %>%
+  kable_classic(full_width = FALSE)
+
+```
+
+## Disagreements
+
+```{r}
+
+disagreements_web <- comparison_web %>%
+  filter(!agree) %>%
+  format_comparison(source) %>%
+  arrange(source, test)
+
+if (nrow(disagreements_web) == 0) {
+  cat("None.")
+} else {
+  disagreements_web %>%
+    kable() %>%
+    kable_classic(full_width = FALSE) %>%
+    kable_styling(font_size = 12)
+}
+
+```
+
+Where a source disagrees with {recalc}, the question is which of the two is
+wrong. For the chi-square tests this can be settled directly: the p-value is
+just the upper tail of a chi-square distribution with 1 df given the test
+statistic, and the source document records the test statistic each site
+returned alongside its p-value. Recomputing the tail probability from the
+statistic the *site itself* reported separates a disagreement about the
+statistic from a disagreement about the tail probability.
+
+Statskingdom is included below as a control: it reported its statistic to full
+precision and agrees with {recalc}.
+
+```{r}
+
+# p-values recalc returns for Table A, to compare against
+p_recalc_table_a <- results_recalc %>%
+  filter(data_set == "dat_11_table_a") %>%
+  select(analysis_recalc = analysis, p_recalc = p)
+
+# test statistics as printed by the sites on Table A, from the source document
+tribble(
+  ~source,              ~analysis_recalc, ~statistic_reported, ~p_reported,
+  "biomath_med_uth_gr", "recalc_pearson", 5.013,               0.02515767,
+  "biomath_med_uth_gr", "recalc_yates",   3.683,               0.05496986,
+  "quantpsy",           "recalc_pearson", 5.013,               0.02515767,
+  "quantpsy",           "recalc_yates",   3.683,               0.05496986,
+  "vassarstats",        "recalc_pearson", 5.01,                0.025201,
+  "vassarstats",        "recalc_yates",   3.68,                0.055069,
+  "statskingdom",       "recalc_pearson", 5.012787723785166,   0.0251607592,
+  "statskingdom",       "recalc_yates",   3.6828644501278776,  0.05497432872
+) %>%
+  left_join(p_recalc_table_a, by = "analysis_recalc") %>%
+  mutate(p_from_reported_statistic = pchisq(statistic_reported, df = 1, lower.tail = FALSE),
+         across(c(p_reported, p_from_reported_statistic, p_recalc),
+                ~ formatC(.x, format = "f", digits = 8))) %>%
+  select(source,
+         test = analysis_recalc,
+         statistic_reported,
+         p_reported,
+         p_from_reported_statistic,
+         p_recalc) %>%
+  kable() %>%
+  kable_classic(full_width = FALSE) %>%
+  kable_styling(font_size = 12)
+
+```
+
+This accounts for every disagreement. In each case the site's p-value is the
+chi-square tail probability of the statistic *as it printed it*, rounded — not
+of the statistic itself. biomath and quantpsy print the statistic to four
+significant digits (5.013) and report the tail of that rounded value;
+VassarStats prints three (5.01) and does the same. Statskingdom prints the
+statistic in full and agrees with {recalc} to ten significant digits.
+
+So the disagreements are a display-precision artefact in those three sites, not
+a discrepancy in {recalc}: no site here computes a chi-square p-value that
+differs from {recalc}'s once the statistic is carried at full precision. The
+differences are also too small to matter in practice — the largest is 1.7e-03
+relative, and none of them flips significance at alpha = .05.
+
+The reverse limitation is worth stating too. Agreement can only be established
+to the precision a source reported, so a source that prints two significant
+digits (Statulator: p = 0.025) cannot distinguish {recalc}'s value from the
+rounded-statistic values above. Agreement with such a source is weak evidence;
+agreement with Statskingdom, MedCalc's Fisher, or VassarStats' Fisher — all
+reported to seven digits or more — is strong.
+
+# Overall summary
+
+```{r}
+
+bind_rows(
+  comparison_other %>% mutate(comparison = "GraphPad Prism, 8 edge-case data sets"),
+  comparison_web %>% mutate(comparison = "online calculators, Tables A and B")
+) %>%
+  summarize(n_comparisons = n(),
+            n_sources = n_distinct(coalesce(source, "GraphPad Prism")),
+            n_tests = n_distinct(test),
+            n_agree = sum(agree),
+            n_disagree = sum(!agree),
+            n_disagree_on_significance = sum(!agree_on_significance),
+            .by = comparison) %>%
+  kable() %>%
+  kable_classic(full_width = FALSE)
+
+```
+
+```{r}
+
+n_total <- nrow(comparison_other) + nrow(comparison_web)
+n_disagree_total <- sum(!comparison_other$agree) + sum(!comparison_web$agree)
+n_disagree_sig_total <- sum(!comparison_other$agree_on_significance) +
+  sum(!comparison_web$agree_on_significance)
+
+```
+
+Across `r n_total` comparisons, {recalc} differs from another implementation in
+`r n_disagree_total` case(s) at the precision that implementation reported, and
+in `r n_disagree_sig_total` case(s) about significance at alpha = .05.
+
 # Session info
+
 ```{r}
 sessionInfo()
 ```
