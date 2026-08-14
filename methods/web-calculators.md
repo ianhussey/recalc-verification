@@ -1,5 +1,60 @@
 # Brief: collect web-calculator results for the {recalc} verification project
 
+> ## ⚠️ EXECUTED 13 August 2026 — this is a record, not a task
+>
+> This brief was carried out in full on 13 August 2026 across three passes. It is
+> kept as the methods record of *what was asked for and why*; *what was found* is
+> in `data/results/web_calculator_collection_notes.md`, and the data itself is in
+> `data/results/output_of_web_calculators.csv`,
+> `data/results/output_of_web_calculators_statistics.csv` and
+> `methods/web-calculator-collection-provenance.csv`.
+>
+> **Do not hand this file to a new session as instructions.** Its priorities are
+> spent, three of its target sites are now offline, and the corrections below were
+> only discovered by running it. If another collection round is wanted, write a
+> fresh brief from the open questions in §8 of the collection notes.
+>
+> ### What the execution changed about the brief itself
+>
+> - **§1 is out of date on the headline finding.** It says three sites compute p
+>   from the rounded statistic. After collection: **quantpsy** is confirmed (on
+>   four new tables, not just Table A) and **standarddeviationcalculator.io** is a
+>   new case at 4 dp. **biomath** and **VassarStats** could not be re-verified —
+>   biomath was unreachable and vassarstats.net is gone, serving a parking page.
+>   Their values survive only as the July transcription. Of the fifteen tools that
+>   could be tested, thirteen are clean.
+> - **§6a-ii is wrong about the CUHK tool.** It describes it as "offering Fisher
+>   and chi-square with **and** without Yates in one tool", which is why it was
+>   prioritised. That description belongs to the **GraphPad QuickCalcs** entry two
+>   lines above it on statpages.info, not to the CUHK link. The CUHK tool has also
+>   been 404 since 2019 and was server-side ASP, so not even the Internet Archive
+>   copy can be run. Nothing was lost from the comparison set (§10.1 of the notes).
+> - **§6b is wrong that Statskingdom offers a G-test.** No such tool exists on the
+>   site or in a web search. The likelihood-ratio G remains the one {recalc} method
+>   with **no independent confirmation**. The best known lead is now SISA's
+>   "Exhaustive analysis of 2-by-2 tables", whose content pages currently render
+>   blank (§10.4 of the notes).
+> - **§3's table list is stale.** `dat_04_heteroscedastic` and
+>   `dat_10_near_perfect_assoc` have since been retired as uninformative, and
+>   `dat_09_duplicated_ids` was renamed `dat_09_doubled_counts` (same 2x2 table).
+>   Four further data sets, `dat_13`–`dat_16`, were built after this collection and
+>   have no web-calculator data at all.
+> - **§7's output format was superseded.** The single long-format log it specifies
+>   was collected as asked, then split into the three files named above so the
+>   values reach the analysis. The `data_set` and `analysis` naming conventions it
+>   defines were good and were kept.
+>
+> What the brief got right is worth keeping for a future round: the probe tables
+> did their job — they resolved all five previously unclassifiable sites — and the
+> control design (running known-clean and known-affected sites on the same probes)
+> caught nothing wrong precisely because the collection was sound.
+
+---
+
+The original brief follows unchanged.
+
+---
+
 You are being asked to drive a browser (and, where needed, the screen) to collect
 p-values from free online statistics calculators, so that they can be compared
 against the R package [{recalc}](https://github.com/ianhussey/recalc). This is a

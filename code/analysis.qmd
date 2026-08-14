@@ -61,13 +61,24 @@ and the two probe tables are named `probe_1` and `probe_2` rather than `dat_*`.
   entered by hand. It was collected against an earlier version of the data set
   list and still carries two data sets that have since been retired, plus one
   under its former name; the coverage check below reconciles this.
-- `output_of_web_calculators.csv` holds the p-values reported in
-  `online-calculators-chisquare-method-comparison.md` for the two reference
-  tables used in that document (`dat_11_table_a` and `dat_12_table_b`),
-  transcribed from it. It has an extra `source` column because it covers
-  eleven different calculators. Its `scipy_reference` rows are not a web
-  calculator: they are the independent Python/SciPy values that document uses
-  as its ground truth.
+- `output_of_web_calculators.csv` holds the p-values free online calculators
+  return. It has an extra `source` column because it covers 25 of them. Most
+  rows were collected by driving a browser against the live sites on 13 August
+  2026; the rest are transcribed from
+  `online-calculators-chisquare-method-comparison.md` and were kept because the
+  site has since gone offline (`vassarstats`, `biomath_med_uth_gr`) or was not
+  re-measured. `methods/web-calculator-collection-provenance.csv` records the
+  URL, date, settings and observation notes behind every collected value. Its
+  `scipy_reference` rows are not a web calculator: they are the independent
+  Python/SciPy values the comparison document uses as its ground truth.
+- `output_of_web_calculators_statistics.csv` holds the *test statistics* those
+  sites printed, in the same layout. These are what make it possible to tell a
+  disagreement about the statistic from a disagreement about the tail
+  probability, which is the diagnosis at the end of this document.
+
+Where a site printed a censored p-value (`< 0.0001`, `less than 0.0001`), the
+literal string is kept in the file. It cannot be compared numerically, so it is
+dropped on read, but the record of what the site actually showed is preserved.
 
 Values are read as character as well as numeric, because the number of
 significant digits a source reported is itself needed below: it sets the
@@ -100,9 +111,24 @@ read_results <- function(file) {
                  names_to = "data_set",
                  values_to = "p_string") %>%
     mutate(p = as.numeric(p_string),
-           digits = n_sig_digits(p_string)) %>%
-    # a source that did not report a given analysis for a given data set
-    filter(!is.na(p))
+           # Cap the precision any comparison can demand at 8 significant
+           # figures. Some sources print raw JavaScript doubles (17 figures),
+           # and beyond about 8 the differences between independent but correct
+           # implementations of the same tail function are summation-order
+           # noise. The cap is set from the data rather than by taste: across
+           # this whole comparison the implementation noise floor tops out at
+           # 3.3e-9 relative (Statulator), while the smallest genuine
+           # discrepancy is 1.5e-5 (the JavaScript extreme-tail approximation
+           # on dat_05). Three orders of magnitude separate them, and 8 figures
+           # sits in that gap.
+           digits = pmin(n_sig_digits(p_string), 8L)) %>%
+    # drop what cannot be compared:
+    #   NA        - the source did not report this analysis for this data set
+    #   non-numeric - a censored value such as "< 0.0001", kept in the file as a
+    #                 record of what the site showed but not a number
+    #   exactly 0 - also censored. A printed "0.000" is a display floor, not a
+    #               p-value; none of these tests can return exactly zero.
+    filter(!is.na(p), p > 0)
 }
 
 results_recalc <- read_results(file.path(dir_results, "output_of_recalc.csv"))
@@ -185,6 +211,25 @@ in the recorded value is counted, and the two are treated as agreeing if
 relative differences are reported alongside, as is whether the two agree about
 significance at alpha = .05.
 
+Two limits are placed on that rule, both of which matter once sources at the
+extremes of precision are included:
+
+- **No comparison demands more than 8 significant figures.** Some sources print
+  raw JavaScript doubles to 17 figures. Beyond roughly 8, two correct
+  implementations of the same tail function disagree through floating-point
+  summation order alone, and demanding all 17 would score the *most precise*
+  sources in the set as disagreeing with {recalc}, which is an artefact rather
+  than a finding. The cut is taken from the data, not from taste: across this
+  comparison the implementation noise tops out at 3.3e-9 relative (Statulator,
+  9th figure), while the smallest genuine discrepancy is 1.5e-5 (the JavaScript
+  extreme-tail approximation discussed below). Those two populations are three
+  orders of magnitude apart, and 8 figures sits in the gap between them.
+- **A printed zero is treated as censored, not as a value.** Several sites print
+  `0.000` or `0.000000` where p is very small. None of these tests can return
+  exactly zero, so that is a display floor. It is kept in the file as a record of
+  what the site showed, but excluded from comparison, exactly like the explicit
+  `< 0.0001` values.
+
 ```{r}
 
 # compare one source's results against recalc's.
@@ -199,11 +244,16 @@ compare_with_recalc <- function(results_source, mapping) {
                by = c("analysis_recalc", "data_set")) %>%
     rename(p_source = p) %>%
     mutate(p_recalc_rounded = signif(p_recalc, digits),
+           p_source_rounded = signif(p_source, digits),
            diff_absolute = abs(p_recalc - p_source),
            diff_relative = diff_absolute / p_source,
-           # identical once recalc is rounded to the precision reported?
+           # identical once BOTH are rounded to the precision being demanded?
+           # rounding only recalc and comparing against the source's full value
+           # would be asymmetric, and would misfire wherever the source carries
+           # more digits than the comparison demands - which is every source
+           # printing more than the 12-figure cap applied on read.
            # the relative slack absorbs floating point representation only
-           agree = abs(p_recalc_rounded - p_source) <= 1e-12 * abs(p_source),
+           agree = abs(p_recalc_rounded - p_source_rounded) <= 1e-12 * abs(p_source_rounded),
            # do the two disagree about significance at the conventional threshold?
            significant_recalc = p_recalc < .05,
            significant_source = p_source < .05,
@@ -320,38 +370,54 @@ comparison_other %>%
 
 # Comparison 2: online calculators
 
-`online-calculators-chisquare-method-comparison.md` reports what a range of free
-web calculators return for two 2x2 tables, chosen there because they separate
-the methods those tools implement:
+25 free online calculators, on up to ten of the project's data sets. Two of
+those tables carry most of the diagnostic weight, and are the two the comparison
+document was built around:
 
 - **Table A** (`dat_11_table_a`) = `[[15, 5], [8, 12]]`, N = 40. Pearson and
   Yates fall on opposite sides of .05.
 - **Table B** (`dat_12_table_b`) = `[[8, 2], [1, 5]]`, N = 16. The three
   two-sided Fisher conventions diverge.
 
-Both tables are reconstructed as individual-level data in
-`code/generate_datasets.qmd` and run through {recalc} like any other data set.
+`probe_1` and `probe_2` were constructed later, to separate a site that computes
+its p-value from the full-precision statistic from one that computes it from the
+rounded statistic it displays. Every table is reconstructed as individual-level
+data in `code/generate_datasets.qmd` and run through {recalc} like any other
+data set.
 
 ## Matching the methods
 
 Which of {recalc}'s Fisher outputs corresponds to which convention is not
 obvious from the names, so it was established from Table B, where the
 conventions give visibly different answers: `recalc_fisher` returns the minlike
-value, `recalc_fisher_central` the doubling value, and `recalc_fisher_midp_sas`
-the mid-p value used in that document. `recalc_fisher_midp` is a fourth
-variant with no counterpart there.
+value and `recalc_fisher_central` the doubling value.
+
+The two mid-p variants needed more care, because "mid-p" alone does not identify
+a quantity — a mid-p can be built on either base convention. `recalc_fisher_midp_sas`
+is the minlike-based mid-p (minlike minus half the point probability;
+Table B = 0.02316) and `recalc_fisher_midp` is the doubling-based one (doubling
+minus the whole point probability, since doubling subtracts the half twice over;
+Table B = 0.02535). Both are correct mid-p values of different conventions.
+
+This matters for the data rather than being a nicety. The comparison document's
+SciPy reference and OpenEpi both label their column "mid-p", but the document's
+is minlike-based and OpenEpi's is doubling-based. They are recorded here as
+`fisher_midp_minlike` and `fisher_midp_doubling` so that they cannot be mapped
+onto the same {recalc} method; mapping both to one would score whichever was
+wrong as disagreeing by roughly 20%.
 
 ```{r}
 
 mapping_web <- tribble(
-  ~test,                          ~analysis_recalc,          ~analysis,
-  "Pearson chi-square",           "recalc_pearson",          "pearson",
-  "Chi-square, Yates corrected",  "recalc_yates",            "yates",
-  "Chi-square, N-1 (Campbell)",   "recalc_n1_chisq",         "n1_chisq",
-  "Likelihood ratio (G)",         "recalc_likelihood_ratio", "likelihood_ratio",
-  "Fisher exact, minlike",        "recalc_fisher",           "fisher_minlike",
-  "Fisher exact, doubling",       "recalc_fisher_central",   "fisher_doubling",
-  "Fisher exact, mid-p",          "recalc_fisher_midp_sas",  "fisher_midp"
+  ~test,                              ~analysis_recalc,          ~analysis,
+  "Pearson chi-square",               "recalc_pearson",          "pearson",
+  "Chi-square, Yates corrected",      "recalc_yates",            "yates",
+  "Chi-square, N-1 (Campbell)",       "recalc_n1_chisq",         "n1_chisq",
+  "Likelihood ratio (G)",             "recalc_likelihood_ratio", "likelihood_ratio",
+  "Fisher exact, minlike",            "recalc_fisher",           "fisher_minlike",
+  "Fisher exact, doubling",           "recalc_fisher_central",   "fisher_doubling",
+  "Fisher exact, mid-p (minlike)",    "recalc_fisher_midp_sas",  "fisher_midp_minlike",
+  "Fisher exact, mid-p (doubling)",   "recalc_fisher_midp",      "fisher_midp_doubling"
 )
 
 mapping_web %>%
@@ -429,43 +495,68 @@ if (nrow(disagreements_web) == 0) {
 Where a source disagrees with {recalc}, the question is which of the two is
 wrong. For the chi-square tests this can be settled directly: the p-value is
 just the upper tail of a chi-square distribution with 1 df given the test
-statistic, and the source document records the test statistic each site
-returned alongside its p-value. Recomputing the tail probability from the
-statistic the *site itself* reported separates a disagreement about the
-statistic from a disagreement about the tail probability.
+statistic, and the sites print the statistic alongside the p-value. Recomputing
+the tail probability from the statistic the *site itself* reported separates a
+disagreement about the statistic from a disagreement about the tail probability.
 
-Statskingdom is included below as a control: it reported its statistic to full
-precision and agrees with {recalc}.
+This is done below for every chi-square value where a site printed both a
+statistic and a p-value, not only the disagreements — so the sites that agree
+act as controls on the method.
 
 ```{r}
 
-# p-values recalc returns for Table A, to compare against
-p_recalc_table_a <- results_recalc %>%
-  filter(data_set == "dat_11_table_a") %>%
-  select(analysis_recalc = analysis, p_recalc = p)
+results_web_statistics <-
+  read_results(file.path(dir_results, "output_of_web_calculators_statistics.csv")) %>%
+  select(source, analysis, data_set, statistic_reported = p)
 
-# test statistics as printed by the sites on Table A, from the source document
-tribble(
-  ~source,              ~analysis_recalc, ~statistic_reported, ~p_reported,
-  "biomath_med_uth_gr", "recalc_pearson", 5.013,               0.02515767,
-  "biomath_med_uth_gr", "recalc_yates",   3.683,               0.05496986,
-  "quantpsy",           "recalc_pearson", 5.013,               0.02515767,
-  "quantpsy",           "recalc_yates",   3.683,               0.05496986,
-  "vassarstats",        "recalc_pearson", 5.01,                0.025201,
-  "vassarstats",        "recalc_yates",   3.68,                0.055069,
-  "statskingdom",       "recalc_pearson", 5.012787723785166,   0.0251607592,
-  "statskingdom",       "recalc_yates",   3.6828644501278776,  0.05497432872
-) %>%
-  left_join(p_recalc_table_a, by = "analysis_recalc") %>%
+diagnosis <- results_web %>%
+  select(source, analysis, data_set, p_reported = p, digits) %>%
+  inner_join(results_web_statistics, by = c("source", "analysis", "data_set")) %>%
+  # only the chi-square family: a Fisher p has no statistic to take a tail of
+  inner_join(mapping_web %>% filter(analysis %in% c("pearson", "yates", "n1_chisq")),
+             by = "analysis") %>%
+  inner_join(results_recalc %>% select(analysis_recalc = analysis, data_set, p_recalc = p),
+             by = c("analysis_recalc", "data_set")) %>%
   mutate(p_from_reported_statistic = pchisq(statistic_reported, df = 1, lower.tail = FALSE),
-         across(c(p_reported, p_from_reported_statistic, p_recalc),
-                ~ formatC(.x, format = "f", digits = 8))) %>%
-  select(source,
-         test = analysis_recalc,
-         statistic_reported,
-         p_reported,
-         p_from_reported_statistic,
-         p_recalc) %>%
+         # which does the site's own p match: the tail of what it printed, or the truth?
+         matches_tail_of_printed = abs(p_reported - p_from_reported_statistic) <=
+           5 * 10^(-digits) * abs(p_from_reported_statistic),
+         matches_recalc = abs(p_reported - p_recalc) <= 5 * 10^(-digits) * abs(p_recalc))
+
+```
+
+```{r}
+
+diagnosis %>%
+  summarize(n_values = n(),
+            n_match_recalc = sum(matches_recalc),
+            n_match_tail_of_own_printed_statistic = sum(matches_tail_of_printed),
+            verdict = case_when(
+              all(matches_recalc) ~ "computes p from the full-precision statistic",
+              all(matches_tail_of_printed & !matches_recalc) ~ "computes p from the ROUNDED statistic it displays",
+              TRUE ~ "mixed - inspect"),
+            .by = source) %>%
+  arrange(verdict, source) %>%
+  kable() %>%
+  kable_classic(full_width = FALSE)
+
+```
+
+The individual values, for the sites that do not compute p from the
+full-precision statistic:
+
+```{r}
+
+diagnosis %>%
+  filter(!matches_recalc) %>%
+  transmute(source,
+            test,
+            data_set = str_remove(data_set, "^dat_[0-9]+_"),
+            statistic_printed = statistic_reported,
+            p_reported = formatC(p_reported, format = "f", digits = 8),
+            tail_of_printed_statistic = formatC(p_from_reported_statistic, format = "f", digits = 8),
+            p_recalc = formatC(p_recalc, format = "f", digits = 8)) %>%
+  arrange(source, data_set, test) %>%
   kable() %>%
   kable_classic(full_width = FALSE) %>%
   kable_styling(font_size = 12)

@@ -319,11 +319,11 @@ chasing them.
 |---|---|---|---|---|---|---|---|
 | MedCalc (chi-square & proportions) | **N−1 (Campbell)** | N−1 only; Yates deprecated | Yes — minlike two-sided | **No** — silent on N=8 and on zero cells | **0.0271** (both routes) | **No** — `probe_1` N−1 → 0.6799, the exact value | Docs + Output |
 | SocSciStatistics (current; both pages = one engine) | **Pearson (no Yates)** | No | Separate page — **defective on Table A** | **No** — silent; contradicts itself on `dat_05` | **0.025161** | **No** — `probe_1` → 0.676024, the exact value | Output |
-| biomath.med.uth.gr | Pearson + Yates + **Edwards** (all shown) | 0 / 0.5 / 1.0 | No | Yes (exp<1, >20% exp<5) | **0.02516 / 0.05497 / 0.10974** | **Yes** — χ² to 4 s.f.; error **1.2e−4** (Pearson), **8.1e−5** (Yates) | Code + Output |
+| biomath.med.uth.gr | Pearson + Yates + **Edwards** (all shown) | 0 / 0.5 / 1.0 | No | Yes (exp<1, >20% exp<5) | **0.02516 / 0.05497 / 0.10974** | **Yes** — χ² to **3 dp**; error **1.2e−4** (Pearson), **8.1e−5** (Yates) on Table A | Code + Output |
 | Statulator | **Pearson** default; Yates optional | Yes (radio) | No (OR/RR instead) | **Yes** — explicit, quotes exp<5 and exp<1, suggests Fisher | **0.025** (Pearson) / **0.055** (Yates) | **No** — round-off is configurable to **10 dp**; `probe_1` → 0.6760237497 | Docs + Output |
 | standarddeviationcalculator.io | **Pearson (no Yates)** | No | No | **No** | **0.0252** (χ² 5.0128) | **YES — 4 dp.** `probe_1` → χ² 0.1746, **p 0.6761** = tail of 0.1746, not of 0.17463639 (0.6760) | Output |
 | GraphPad QuickCalcs | **Fisher two-tailed** default; chi-sq ±Yates optional | Yes | **Yes — default** (minlike) | **Not always** — none shown on `dat_03` | **0.0536 Fisher / 0.0252 / 0.0550** | **No** — `probe_1` Pearson → 0.6760, the exact value | Docs + Output |
-| VassarStats ⚠️ **OFFLINE** | **both** Yates (shown first) & Pearson | Both shown | Yes (1- & 2-tailed, minlike) | Yes (χ² gated on exp ≥ 5) | **0.055069 (Yates) & 0.025201 (Pearson)** | **Yes** — χ² to only 3 s.f.; error **1.6e−3** (Pearson), **1.7e−3** (Yates). Its Fisher P is unaffected | Output — **no longer re-verifiable, site gone** |
+| VassarStats ⚠️ **OFFLINE** | **both** Yates (shown first) & Pearson | Both shown | Yes (1- & 2-tailed, minlike) | Yes (χ² gated on exp ≥ 5) | **0.055069 (Yates) & 0.025201 (Pearson)** | **Yes** — χ² to only **2 dp**; error **1.6e−3** (Pearson), **1.7e−3** (Yates) on Table A. Its Fisher P is unaffected | Output — **no longer re-verifiable, site gone** |
 | quantpsy | **both** Pearson & Yates shown | Both reported | No | 1-df only caution | **0.02516 & 0.05497** | **Yes** — identical values to biomath; error **1.2e−4 / 8.1e−5** | Output |
 | Omni Calculator | main tool = manual Σ(O−E)²/E; separate Yates/Fisher tools | Yes (separate tools) | Yes (separate) | per-tool | user-supplied expecteds | n/a — user supplies the expecteds | Output/structure |
 | Statskingdom | **Pearson** default; Yates via continuity toggle | Yes (toggle) | Yes (same page, minlike) | Yes | **0.025161 (off) / 0.054974 (on)** | **No** — χ² printed to 16 s.f., p is the exact tail to ~1e−11 | Output |
@@ -367,12 +367,37 @@ coincidence, and it rules out the competing explanation — that these sites use
 approximate tail algorithm — which would leave a messy residual against both
 columns rather than an exact match against one.
 
-**Magnitude.** The relative error is roughly half the absolute rounding error in
-the statistic, so it grows with the size of χ². At the 3 s.f. displayed by
-VassarStats it reaches **2.4%** on the larger tables tested (χ² ≈ 20), against
-0.17% on Table A. It flips a verdict at α = .05 only for a p within about 1e−4 of
-.05, but it is large enough to be mistaken for a data inconsistency by anyone
-recomputing a published p-value from reported counts.
+**Magnitude.** *(Corrected 13 Aug 2026 — the July draft of this paragraph was
+wrong in both direction and size, because it modelled the rounding as being to a
+fixed number of significant figures. The affected sites round to a fixed number
+of **decimal places**: biomath and quantpsy print 5.013 / 3.683 / 2.558, all 3 dp;
+VassarStats prints 5.01 / 3.68, both 2 dp. The 13 Aug collection settles this
+independently: quantpsy printed χ² as 0.009, 0.175, 3.125, 17.238 and 20.395
+across the eleven tables — exactly 3 decimal places at every magnitude, where a
+4-significant-figure rule would have printed 0.1746 and 20.39.)*
+
+Rounding to a fixed decimal place removes a fixed *absolute* amount from the
+statistic, so the resulting error in p is the chi-square density at that point
+times that amount. The density is largest near zero. The error is therefore
+largest for **small** chi-square values — tables whose p is nowhere near
+significance — and smallest for the large-chi-square, tiny-p tables where
+intuition expects the opposite.
+
+Across the project's current data sets the largest relative errors are:
+
+| display precision | worst case | relative error | for contrast, Table A |
+|---|---|---|---|
+| 3 dp (biomath, quantpsy) | `probe_1` Yates, χ² = 0.0093 | **1.4e−3** | 1.2e−4 (Pearson) |
+| 2 dp (VassarStats) | `probe_1` Pearson, χ² = 0.175 | **6.1e−3** | 1.6e−3 (Pearson) |
+
+`dat_02`, with χ² = 20.4, gives only 1.4e−4 at 3 dp — among the *smallest* errors
+in the set, not the largest. The error grows without bound as χ² approaches zero,
+so there is no general ceiling; 6.1e−3 is simply the worst case among the tables
+this project uses.
+
+It flips a verdict at α = .05 only for a p within about 1e−4 of .05, but it is
+large enough to be mistaken for a data inconsistency by anyone recomputing a
+published p-value from reported counts.
 
 **Why several rows said "not determinable" — and how that was fixed (13 Aug 2026).**
 The July draft could not classify MedCalc, GraphPad QuickCalcs,

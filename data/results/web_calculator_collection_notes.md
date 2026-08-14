@@ -1,9 +1,30 @@
 # Web calculator collection notes — 13 August 2026
 
-Collected by driving a real Chrome session against each live site. One row per number
-read off a screen in `web_calculator_raw_log.csv` (semicolon delimited, 216 rows,
-26 sources). Nothing in that file was computed by me; every value was read from the
-rendered page.
+Collected by driving a real Chrome session against each live site: 216 observations
+from 26 sources, every one read from a rendered page rather than computed.
+
+> **Where the data now lives (folded in 13 Aug 2026).** The original
+> `web_calculator_raw_log.csv` has been split into three files and removed, so that
+> the values reach `code/analysis.qmd` instead of sitting beside it:
+>
+> - `data/results/output_of_web_calculators.csv` — the p-values, in the wide layout
+>   the analysis reads. `dat_04_heteroscedastic` and `dat_10_near_perfect_assoc` are
+>   excluded (both retired from the project), and `dat_09_duplicated_ids` appears
+>   under its current name `dat_09_doubled_counts` — only the name changed, the 2x2
+>   table is still [[4, 14], [16, 16]].
+> - `data/results/output_of_web_calculators_statistics.csv` — the printed test
+>   statistics, same layout. These are what let the analysis separate a disagreement
+>   about the statistic from one about the tail probability.
+> - `methods/web-calculator-collection-provenance.csv` — all 216 rows verbatim, with
+>   URL, date, settings and per-observation notes, including the retired data sets
+>   and the five site-assessment rows that carry no measurement.
+>
+> One label was disambiguated in the process. OpenEpi's mid-p column and the
+> comparison document's SciPy mid-p row were both called `fisher_midp` but are
+> different quantities — OpenEpi's is doubling-based, SciPy's is minlike-based — so
+> they are now `fisher_midp_doubling` and `fisher_midp_minlike`. Left as one label
+> they would have mapped onto the same {recalc} method and scored one of the two as
+> disagreeing by about 20%.
 
 > **Third pass, same day** (§10 below) covered the two sites the earlier passes never
 > reached — the **CUHK 2×2 tool** and the **LibreTexts interactive chi-square** — plus
@@ -217,6 +238,29 @@ correct 1.000000 rather than the 0.571429 that tie-dropping would produce. So th
 mechanism is still unexplained; the numbers are logged and the diagnosis is yours.
 Reproduced twice, including after pressing Reset, with the site's own echoed table
 checked each time.
+
+**Sharper characterisation (13 Aug 2026).** The value is not merely "a mid-p-like
+quantity" — it is **exactly {recalc}'s `fisher_midp`**, to every digit the site
+prints. `output_of_recalc.csv` has `0.031540550561685185` for `dat_11_table_a`;
+the site prints `0.031541`. That is the doubling-based mid-p: doubling minus the
+whole point probability, which is what a mid-p becomes when a *doubled* one-tail
+has half the point mass removed from each tail.
+
+This narrows the hypothesis usefully. The site is not producing a corrupted
+Fisher value; on this table it is producing a **correct value of a different
+test**, one that {recalc} also implements. So the question is no longer "what
+arithmetic went wrong" but "why does this page return a doubling-based mid-p on
+one table and a minlike Fisher on others". Two follow-ups suggest themselves:
+
+- Table A is symmetric in its margins (20/20 rows, 23/17 columns) and is the one
+  table where minlike and doubling coincide. `dat_16_symmetric_margins` was built
+  after this collection to probe exactly that region and has not yet been run on
+  this site — it is the obvious next test.
+- If the switch is margin-driven rather than value-driven, the boundary should be
+  findable by walking a few tables between Table A and Table B.
+
+Until that is done the mechanism stays open, but the quantity being returned is
+now identified rather than guessed at.
 
 ### Fisher conventions (§6c) — now pinned down
 
@@ -441,7 +485,18 @@ Two things worth flagging:
   attributed this to Statskingdom's own tail algorithm; it is now clear that **two
   independent JavaScript implementations share the same extreme-upper-tail
   approximation**, so this is a property of a common approach rather than a quirk of one
-  site. It has no practical consequence at p ≈ 1.5e-12, but it is a cleaner diagnosis.
+  site.
+
+  **Resolved 13 Aug 2026 — recalc is the correct one.** Two independent checks
+  agree with recalc and against the two JavaScript tools. R's `pchisq(50, 1,
+  lower.tail = FALSE)` returns `1.5374597944280347e-12`, matching
+  `output_of_recalc.csv` to all 17 digits. And the identity χ²(1) = z² gives the
+  same tail as `2 * pnorm(-sqrt(50))` = `1.5374597944280319e-12`, agreeing to 15
+  significant figures by a completely different route. So the 1.5e-5 discrepancy
+  is **error in the shared JavaScript approximation, not in recalc**. It has no
+  practical consequence at p ≈ 1.5e-12, but the direction of the error is now
+  established rather than left open, and it is the only case in this collection
+  where a tool disagrees with recalc for a reason that is not display precision.
 - **It prints raw double artefacts.** `dat_03` shows χ² = `3.1249999999999996` rather
   than 3.125. That is a display choice, not an error, but a user copying it into a paper
   gets something that looks broken.
