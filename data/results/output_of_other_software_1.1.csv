@@ -1,4 +1,4 @@
-analysis;dat_01_near_zero_cell;dat_02_structural_zero_cell;dat_03_unbalanced_48_2;dat_05_zero_variance_both;dat_07_tiny_n8_yates;dat_09_doubled_counts;dat_11_table_a;dat_12_table_b;dat_13_n1_straddles_05;dat_14_g_straddles_05;dat_15_fisher_conventions_straddle_05;dat_16_symmetric_margins
+analysis;dat_01;dat_02;dat_03;dat_04;dat_05;dat_06;dat_07;dat_08;dat_09;dat_10;dat_11;dat_12
 graphpad_prism_fisher_exact_two_sided;0.610508033;0.00000899294;0.155102041;1.6E-14;1;0.074247202;0.053550993;0.034965035;0.06707049;0.071716773;0.04747162;0.086108938
 graphpad_prism_yates_continuity_correction_two_sided;0.661218842;0.0000329791;0.302448265;1.1352E-11;1;0.104419006;0.054974329;0.050961937;0.112709566;0.116709105;0.092368583;0.088081512
 graphpad_prism_chi_square_two_sided;0.337088151;0.00000630028;0.077099872;1.537E-12;0.465208818;0.054291828;0.025160759;0.013425425;0.048954197;0.052107267;0.027066902;0.033006258

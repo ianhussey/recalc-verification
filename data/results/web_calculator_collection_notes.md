@@ -8,10 +8,10 @@ from 26 sources, every one read from a rendered page rather than computed.
 > the values reach `code/analysis.qmd` instead of sitting beside it:
 >
 > - `data/results/output_of_web_calculators.csv` — the p-values, in the wide layout
->   the analysis reads. `dat_04_heteroscedastic` and `dat_10_near_perfect_assoc` are
->   excluded (both retired from the project), and `dat_09_duplicated_ids` appears
->   under its current name `dat_09_doubled_counts` — only the name changed, the 2x2
->   table is still [[4, 14], [16, 16]].
+>   the analysis reads. Two data sets that were collected against have since been
+>   retired from the project and are excluded, and every data set now appears
+>   under its current sequential name, `dat_01` to `dat_14` — only the names
+>   changed, the 2x2 tables are unaltered.
 > - `data/results/output_of_web_calculators_statistics.csv` — the printed test
 >   statistics, same layout. These are what let the analysis separate a disagreement
 >   about the statistic from one about the tail probability.
@@ -47,37 +47,37 @@ been run on before. The probes were therefore entered correctly and the rest of 
 session's values can be trusted.
 
 This also does the thing section 4 asked for: the rounded-statistic explanation was
-previously resting on one table (`dat_11_table_a`). It now holds on **four new
+previously resting on one table (`dat_07`). It now holds on **four new
 tables** for quantpsy, in both the Pearson and Yates rows, hitting the 3 dp
 prediction to all eight printed digits every time. That is no longer a one-table
 finding.
 
 ## 2. Section 4a — the five unknown sites are resolved
 
-`probe_1` Pearson is the sharp discriminator (exact = .6760, 4dp = .6761,
+`dat_13` Pearson is the sharp discriminator (exact = .6760, 4dp = .6761,
 3dp = .6757, 2dp = .6801). All five previously-unclassifiable sites now have a verdict.
 
 | site | discriminating value | verdict |
 |---|---|---|
-| GraphPad QuickCalcs | probe_1 Pearson **0.6760** | **clean** |
-| MedCalc | probe_1 N−1 **0.6799** | **clean** |
-| SocSciStatistics (2x2 and rxc) | probe_1 Pearson **0.676024** | **clean** |
-| Statulator | probe_1 Pearson **0.6760237497** | **clean** |
-| standarddeviationcalculator.io | probe_1 Pearson **0.6761** | **affected, 4 dp** |
+| GraphPad QuickCalcs | dat_13 Pearson **0.6760** | **clean** |
+| MedCalc | dat_13 N−1 **0.6799** | **clean** |
+| SocSciStatistics (2x2 and rxc) | dat_13 Pearson **0.676024** | **clean** |
+| Statulator | dat_13 Pearson **0.6760237497** | **clean** |
+| standarddeviationcalculator.io | dat_13 Pearson **0.6761** | **affected, 4 dp** |
 
 **GraphPad is clean.** This was the brief's most important open question, since
 GraphPad displays its statistic to 3 dp exactly as biomath does. It does not share
-the defect: probe_1 Pearson returns 0.6760, and 0.6761 (4dp), 0.6757 (3dp) and
+the defect: dat_13 Pearson returns 0.6760, and 0.6761 (4dp), 0.6757 (3dp) and
 0.6801 (2dp) are all excluded.
 
 **standarddeviationcalculator.io is a new affected site**, and the first found at
-4 dp. On probe_1 it prints χ² = 0.1746 and p = 0.6761, and 0.6761 is the chi-square
+4 dp. On dat_13 it prints χ² = 0.1746 and p = 0.6761, and 0.6761 is the chi-square
 tail of 0.1746, not of the full-precision 0.17463638947.
 
-One honest wrinkle, which is why the raw statistic column matters. On `probe_2` this
+One honest wrinkle, which is why the raw statistic column matters. On `dat_14` this
 site printed χ² = **1.0145**, but the correct 4 dp rounding of 1.01443167 is 1.0144.
 Its p there (0.3138) is the tail of *its own displayed 1.0145*, not of 1.0144. Same
-pattern on `dat_07`: it displays 0.5334 where the reference statistic is 0.5333333.
+pattern on `dat_05`: it displays 0.5334 where the reference statistic is 0.5333333.
 So the site's own statistic is drifting slightly upward from the reference before
 being displayed, and the p is then the tail of whatever it displays. The "p is the
 tail of the printed statistic" description fits every value collected; the
@@ -122,7 +122,7 @@ looking for. It prints five tests in one table with both one- and two-tailed p:
 uncorrected chi square, Yates, Mantel-Haenszel (which is the N−1 Campbell statistic),
 Fisher exact, and **Mid-P exact**.
 
-On `dat_12_table_b`, where the conventions separate cleanly:
+On `dat_08`, where the conventions separate cleanly:
 
 | test | OpenEpi 2-tail | convention |
 |---|---|---|
@@ -140,8 +140,8 @@ and to be a genuine 2×2 table test, as the brief's correction said. It reports 
 
 | table | point probability | two-tailed |
 |---|---|---|
-| `dat_11_table_a` | 0.02201044 | 0.05355099 |
-| `dat_12_table_b` | 0.02360140 | 0.03496503 |
+| `dat_07` | 0.02201044 | 0.05355099 |
+| `dat_08` | 0.02360140 | 0.03496503 |
 
 The 0.03496503 on Table B pins it to **minlike**. And the point probability is
 precisely the quantity needed to settle mid-p by hand — it lets the project derive
@@ -158,7 +158,7 @@ confirmation** — this remains an open gap.
 
 **statscalculators.com applies Yates by default.** The project document lists it as
 `[Inferred]` and says to treat it as uncorrected Pearson. That is wrong. On
-`dat_11_table_a` it returns χ² = 3.683, p = 0.055 — the Yates fingerprint, not the
+`dat_07` it returns χ² = 3.683, p = 0.055 — the Yates fingerprint, not the
 Pearson 0.0252 — and its own on-page documentation states the "Modified Formula with
 Yates Continuity Correction (for 2x2 tables)". Since Table A is exactly the table
 where Yates and Pearson straddle .05, anyone using this site gets "not significant"
@@ -169,14 +169,14 @@ contrary to the project note that this is its distinguishing feature (its export
 options are Excel, Text, Markdown, Word, PDF, LaTeX and an AI Report). And its
 results table prints the literal word "Significant" as a header above the row even
 when the interpretation below correctly says "we fail to reject the null hypothesis".
-On the precision question it is clean (probe_1 Yates = 0.9232).
+On the precision question it is clean (dat_13 Yates = 0.9232).
 
 ## 6. Section 5 — edge-case behaviour
 
 Every site tried accepted zero cells and perfect association without refusing. The
 differences are in what they warn about and how they print a vanishing p.
 
-| site | `dat_07` (N=8) | `dat_05` (perfect association) | zero cells |
+| site | `dat_05` (N=8) | `dat_04` (perfect association) | zero cells |
 |---|---|---|---|
 | Statulator | **warns**: "the expected frequency of at least one of the cells is less than 5. Conduct the Fisher's exact test or consult a statistician", and prints the expected frequencies | `<1e-10`; odds ratio `Infinity`, 95% CI `(NaN, Infinity)` | accepted, warns "less than 1" |
 | quantpsy | **warns**: "At least 20% of expected frequencies are less than 5 !!" | prints literal `0` for both p-values | accepted, warns "At least one expected frequency is less than 1 !!" |
@@ -187,18 +187,18 @@ differences are in what they warn about and how they print a vanishing p.
 | standarddeviationcalculator.io | **silent** | `1.5374E-12` | accepted, silent |
 
 Two things worth the project's attention. **Statulator leaks `NaN`** into user-facing
-output on `dat_05` — it prints a 95% confidence interval of `(NaN, Infinity)`
+output on `dat_04` — it prints a 95% confidence interval of `(NaN, Infinity)`
 alongside an otherwise valid chi-square result. And **SocSciStatistics contradicts
-itself** on `dat_05`, printing `p-value = 0.000000` in its results field while the
+itself** on `dat_04`, printing `p-value = 0.000000` in its results field while the
 prose immediately below says `p = < 0.001`; a user copying the field gets a literal
 zero.
 
-Also on `dat_07`, Yates drives `|O−E| − 0.5` to exactly zero, so Statskingdom and
+Also on `dat_05`, Yates drives `|O−E| − 0.5` to exactly zero, so Statskingdom and
 quantpsy both print χ² = 0 and p = 1. That is correct, and matches
 `output_of_recalc.csv` (`recalc_yates` = 1), but it looks like a failure and is worth
 knowing about before someone reports it as one.
 
-One precision note: on `dat_05` Statskingdom returns `1.537436845e-12` where
+One precision note: on `dat_04` Statskingdom returns `1.537436845e-12` where
 `output_of_recalc.csv` has `1.5374597944280347e-12` — a relative difference of about
 1.5e-5, in a site that agrees to ~10 significant figures everywhere else. Its extreme
 upper tail loses precision. Not a rounded-statistic effect (it prints its statistic as
@@ -213,7 +213,7 @@ defects more serious than anything in the first pass.
 
 **TheCalcs "Fisher's Exact Test Calculator" never computes a Fisher p-value.** The
 card labelled *P-Value* returned exactly **0.0500** on every table tried —
-`dat_12_table_b` (true value 0.0350), `probe_1` (true value 0.7547), and a stale
+`dat_08` (true value 0.0350), `dat_13` (true value 0.7547), and a stale
 default table — and it stayed 0.0500 when the significance level was changed to 0.01,
 so it is neither a computed p nor an echo of α. Its chi-square and odds-ratio cards
 *are* computed correctly (6.112 / 20.000 and 0.175 / 0.764), which makes the fake
@@ -228,12 +228,12 @@ coincide, so no convention choice explains it. At α = .05 this flips the verdic
 site declares "statistically significant" where the correct two-sided Fisher does not.
 
 It is not a systematic convention difference: the same page was **correct** on
-`dat_12_table_b` (0.034965, minlike), `dat_07` (1.000000), `dat_09` (0.074247),
-`dat_10` (0.000022) and `probe_1` (0.754699). The wrong value happens to equal the
+`dat_08` (0.034965, minlike), `dat_05` (1.000000), `dat_06` (0.074247),
+and `dat_13` (0.754699). The wrong value happens to equal the
 mid-p doubling quantity for that table, which is algebraically *minlike minus the
 point probability* — so the obvious guess is that an equally-probable mirror table is
 being dropped by a strict `<` comparison. **I tested that and it is refuted**:
-`dat_07` also has an equally probable mirror table, and there the site returned the
+`dat_05` also has an equally probable mirror table, and there the site returned the
 correct 1.000000 rather than the 0.571429 that tie-dropping would produce. So the
 mechanism is still unexplained; the numbers are logged and the diagnosis is yours.
 Reproduced twice, including after pressing Reset, with the site's own echoed table
@@ -241,7 +241,7 @@ checked each time.
 
 **Sharper characterisation (13 Aug 2026).** The value is not merely "a mid-p-like
 quantity" — it is **exactly {recalc}'s `fisher_midp`**, to every digit the site
-prints. `output_of_recalc.csv` has `0.031540550561685185` for `dat_11_table_a`;
+prints. `output_of_recalc.csv` has `0.031540550561685185` for `dat_07`;
 the site prints `0.031541`. That is the doubling-based mid-p: doubling minus the
 whole point probability, which is what a mid-p becomes when a *doubled* one-tail
 has half the point mass removed from each tail.
@@ -253,7 +253,7 @@ arithmetic went wrong" but "why does this page return a doubling-based mid-p on
 one table and a minlike Fisher on others". Two follow-ups suggest themselves:
 
 - Table A is symmetric in its margins (20/20 rows, 23/17 columns) and is the one
-  table where minlike and doubling coincide. `dat_16_symmetric_margins` was built
+  table where minlike and doubling coincide. `dat_12` was built
   after this collection to probe exactly that region and has not yet been run on
   this site — it is the obvious next test.
 - If the switch is margin-driven rather than value-driven, the boundary should be
@@ -264,7 +264,7 @@ now identified rather than guessed at.
 
 ### Fisher conventions (§6c) — now pinned down
 
-| site | `dat_12_table_b` two-tailed | convention |
+| site | `dat_08` two-tailed | convention |
 |---|---|---|
 | SocSciStatistics Fisher | 0.034965 | **minlike** (but see the Table A defect above) |
 | Omni Calculator Fisher | 0.034965035 | **minlike** |
@@ -278,7 +278,7 @@ computes a real Fisher p is minlike.
 
 ### New chi-square sites (§6a-iii) — all clean Pearson
 
-| site | `dat_11_table_a` | probe_1 | verdict |
+| site | `dat_07` | dat_13 | verdict |
 |---|---|---|---|
 | GigaCalculator | 5.012788 / 0.025161 | 0.676024 | Pearson, **clean** |
 | Statology | 5.012788 / 0.025161 | 0.676024 | Pearson, **clean** |
@@ -365,7 +365,7 @@ and SocSciStatistics as a high-precision cross-check.
 - Yates was not collected from GraphPad, MedCalc (which has no Yates) or
   standarddeviationcalculator.io on the edge-case tables — only on the probes.
 - The new §6a-iii sites were fingerprinted and probed but **not** run on the
-  edge-case tables (`dat_02`, `dat_03`, `dat_05`, `dat_07`), so their small-count and
+  edge-case tables (`dat_02`, `dat_03`, `dat_04`, `dat_05`), so their small-count and
   zero-cell behaviour is uncharacterised.
 
 ## 9. Summary of the precision classification
@@ -458,19 +458,18 @@ raw JavaScript doubles, 16–17 significant figures.** All eleven tables were ru
 
 | data set | χ² printed | p printed |
 |---|---|---|
-| `dat_11_table_a` | 5.012787723785166 | 0.025160759200381078 |
-| `dat_12_table_b` | 6.112169312169312 | 0.01342542488148979 |
-| `probe_1` | 0.17463638947014926 | **0.6760237497654875** |
-| `probe_2` | 1.0144316730523628 | **0.31384348317673993** |
+| `dat_07` | 5.012787723785166 | 0.025160759200381078 |
+| `dat_08` | 6.112169312169312 | 0.01342542488148979 |
+| `dat_13` | 0.17463638947014926 | **0.6760237497654875** |
+| `dat_14` | 1.0144316730523628 | **0.31384348317673993** |
 | `dat_01` | 0.921474358974359 | 0.33708815131278824 |
 | `dat_02` | 20.394736842105267 | 0.000006300283161397857 |
 | `dat_03` | 3.1249999999999996 | 0.0770998717205672 |
-| `dat_05` | 50 | 1.5374368445009168e-12 |
-| `dat_07` | 0.5333333333333333 | 0.46520881845216466 |
-| `dat_09` | 3.7037037037037033 | 0.05429182836442237 |
-| `dat_10` | 19.10016977928693 | 0.00001240338527563889 |
+| `dat_04` | 50 | 1.5374368445009168e-12 |
+| `dat_05` | 0.5333333333333333 | 0.46520881845216466 |
+| `dat_06` | 3.7037037037037033 | 0.05429182836442237 |
 
-**Verdict: clean.** `probe_1` returns 0.6760237497654875 where H-exact is 0.67602375,
+**Verdict: clean.** `dat_13` returns 0.6760237497654875 where H-exact is 0.67602375,
 H-4dp 0.67605559, H-3dp 0.67570585 and H-2dp 0.68011181 — it matches H-exact to
 13 decimal places and excludes all three rounding hypotheses outright. In every table
 the printed statistic is bit-for-bit the full-precision Pearson value, and the printed p
@@ -478,7 +477,7 @@ agrees with the reference tail to 10–14 significant figures.
 
 Two things worth flagging:
 
-- **The `dat_05` tail value is the same as Statskingdom's, and both differ from
+- **The `dat_04` tail value is the same as Statskingdom's, and both differ from
   `output_of_recalc.csv`.** LibreTexts prints `1.5374368445009168e-12`; Statskingdom
   printed `1.537436845e-12`; recalc has `1.5374597944280347e-12`. The two web tools
   agree with each other to ten digits and differ from recalc by 1.5e-5 relative. §6
@@ -533,7 +532,7 @@ One page reports, from four cell counts:
   warning *"This is not really a p-value; don't use this as a significance test"*), and a
   self-check field, *"Verification of computational accuracy"*, which should read ≈ 1.0.
 
-On `dat_12_table_b`, where the conventions separate:
+On `dat_08`, where the conventions separate:
 
 | quantity | printed | reference |
 |---|---|---|
@@ -550,13 +549,13 @@ matches the independent reference at the 3 dp it displays — every chi-square, 
 Fisher variant, every one-tailed value.
 
 **Precision: clean, with a caveat about what is testable.** It prints only 3 dp, so
-`probe_1` *Pearson* cannot discriminate (exact, 4 dp and 3 dp all print 0.676). The
-`probe_1` **Yates** row can, and does: it printed **0.923**, where H-exact rounds to
+`dat_13` *Pearson* cannot discriminate (exact, 4 dp and 3 dp all print 0.676). The
+`dat_13` **Yates** row can, and does: it printed **0.923**, where H-exact rounds to
 0.923, the 3 dp hypothesis would print 0.924 and the 2 dp hypothesis 0.920. So the 3 dp
 and 2 dp rounded-statistic defects are excluded; 4 dp is not testable here.
 
 **Edge cases: accepts everything, warns about nothing.** No small-expected-count warning
-on `dat_07` (N = 8), none on the zero-cell tables. On `dat_02`, `dat_03` and `dat_05` the
+on `dat_05` (N = 8), none on the zero-cell tables. On `dat_02`, `dat_03` and `dat_04` the
 derived-quantities table reports an Odds Ratio of `Inf` with a **95% CI of `NaN` to
 `Inf`** — the same NaN leak Statulator shows. And on the tables with a vanishing p, every
 p-value field prints the literal `0.000`, so no magnitude information survives at all —

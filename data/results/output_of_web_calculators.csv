@@ -1,4 +1,4 @@
-source;analysis;dat_01_near_zero_cell;dat_02_structural_zero_cell;dat_03_unbalanced_48_2;dat_05_zero_variance_both;dat_07_tiny_n8_yates;dat_09_doubled_counts;dat_11_table_a;dat_12_table_b;probe_1;probe_2
+source;analysis;dat_01;dat_02;dat_03;dat_04;dat_05;dat_06;dat_07;dat_08;dat_13;dat_14
 biomath_med_uth_gr;edwards_chisq;NA;NA;NA;NA;NA;NA;0.10973733;NA;NA;NA
 biomath_med_uth_gr;pearson;NA;NA;NA;NA;NA;NA;0.02515767;NA;NA;NA
 biomath_med_uth_gr;yates;NA;NA;NA;NA;NA;NA;0.05496986;NA;NA;NA

@@ -51,16 +51,16 @@ library(kableExtra)
 
 Three files, all in `data/results/` and all in the same layout: one row per
 analysis, one column per data set, semicolon delimited. Every column that is not
-a key column (`analysis`, and `source` where present) is a data set, whatever it
-is called — the set of data sets changes as the project adds and retires them,
-and the two probe tables are named `probe_1` and `probe_2` rather than `dat_*`.
+a key column (`analysis`, and `source` where present) is a data set. The data
+sets are named sequentially, `dat_01` to `dat_14`; the numbering is positional
+and carries no meaning, so the name of a data set says nothing about what it is
+for — `code/generate_datasets.qmd` documents each one.
 
 - `output_of_recalc.csv` is written by `code/generate_datasets.qmd` and holds
   the p-values {recalc} returns for every test data set in `data/raw/`.
-- `output_of_other_software.csv` holds the p-values GraphPad Prism returns,
-  entered by hand. It was collected against an earlier version of the data set
-  list and still carries two data sets that have since been retired, plus one
-  under its former name; the coverage check below reconciles this.
+- `output_of_other_software_1.1.csv` holds the p-values GraphPad Prism, jamovi
+  and JASP return, entered by hand. (`output_of_other_software_1.0.csv` is the
+  superseded earlier version and is not read here.)
 - `output_of_web_calculators.csv` holds the p-values free online calculators
   return. It has an extra `source` column because it covers 25 of them. Most
   rows were collected by driving a browser against the live sites on 13 August
@@ -100,9 +100,9 @@ n_sig_digits <- function(x) {
 }
 
 # read one results file into long format. `analysis` and `source` are key
-# columns; EVERY other column is a data set. Do not narrow this to a name
-# pattern such as starts_with("dat_") -- the probe tables are named `probe_1`
-# and `probe_2`, and a pattern would silently drop them rather than fail.
+# columns; EVERY other column is a data set. Deliberately not narrowed to a
+# name pattern such as starts_with("dat_"): a pattern would silently drop a
+# column that did not match, where this fails loudly instead.
 read_results <- function(file) {
   read_delim(file,
              delim = ";",
@@ -119,7 +119,7 @@ read_results <- function(file) {
            # this whole comparison the implementation noise floor tops out at
            # 3.3e-9 relative (Statulator), while the smallest genuine
            # discrepancy is 1.5e-5 (the JavaScript extreme-tail approximation
-           # on dat_05). Three orders of magnitude separate them, and 8 figures
+           # on dat_04). Three orders of magnitude separate them, and 8 figures
            # sits in that gap.
            digits = pmin(n_sig_digits(p_string), 8L)) %>%
     # drop what cannot be compared:
@@ -133,17 +133,9 @@ read_results <- function(file) {
 
 results_recalc <- read_results(file.path(dir_results, "output_of_recalc.csv"))
 
-results_other <- read_results(file.path(dir_results, "output_of_other_software.csv"))
+results_other <- read_results(file.path(dir_results, "output_of_other_software_1.1.csv"))
 
 results_web <- read_results(file.path(dir_results, "output_of_web_calculators.csv"))
-
-# Prism was run before dat_09 was renamed (dat_09_duplicated_ids ->
-# dat_09_doubled_counts on 13 Aug 2026). Only the name changed: the 2x2 table is
-# still [[4, 14], [16, 16]], so the values collected under the old name still
-# apply. Without this the join below would drop them silently.
-results_other <- results_other %>%
-  mutate(data_set = recode(data_set,
-                           dat_09_duplicated_ids = "dat_09_doubled_counts"))
 
 ```
 
@@ -160,7 +152,7 @@ difference visible rather than leaving it to be noticed.
 data_sets_recalc <- unique(results_recalc$data_set)
 
 coverage <- bind_rows(
-  results_other %>% distinct(data_set) %>% mutate(file = "output_of_other_software.csv"),
+  results_other %>% distinct(data_set) %>% mutate(file = "output_of_other_software_1.1.csv"),
   results_web %>% distinct(data_set) %>% mutate(file = "output_of_web_calculators.csv")
 ) %>%
   mutate(matched_in_recalc = data_set %in% data_sets_recalc)
@@ -265,7 +257,7 @@ format_comparison <- function(comparison, ...) {
   comparison %>%
     transmute(...,
               test,
-              data_set = str_remove(data_set, "^dat_[0-9]+_"),
+              data_set,
               digits,
               p_recalc = formatC(p_recalc, format = "e", digits = 8),
               p_source = formatC(p_source, format = "e", digits = 8),
@@ -278,7 +270,7 @@ format_comparison <- function(comparison, ...) {
 
 # Comparison 1: GraphPad Prism
 
-Prism was run on the edge-case data sets. The two programs do not use the same
+Prism was run on the edge-case data sets, `dat_01`-`dat_12`. The two programs do not use the same
 names, and do not cover the same set of analyses; the pairs below are the
 analyses that are nominally the same test in both.
 
@@ -288,7 +280,7 @@ mapping_other <- tribble(
   ~test,                         ~analysis_recalc,  ~analysis,
   "Pearson chi-square",          "recalc_pearson",  "graphpad_prism_chi_square_two_sided",
   "Chi-square, Yates corrected", "recalc_yates",    "graphpad_prism_yates_continuity_correction_two_sided",
-  "Fisher's exact test",         "recalc_fisher",   "graphpad_prism_fischer_exact_two_sided"
+  "Fisher's exact test",         "recalc_fisher",   "graphpad_prism_fisher_exact_two_sided"
 )
 
 mapping_other %>%
@@ -370,16 +362,16 @@ comparison_other %>%
 
 # Comparison 2: online calculators
 
-25 free online calculators, on up to ten of the project's data sets. Two of
+25 free online calculators, on a subset of the project's data sets. Two of
 those tables carry most of the diagnostic weight, and are the two the comparison
 document was built around:
 
-- **Table A** (`dat_11_table_a`) = `[[15, 5], [8, 12]]`, N = 40. Pearson and
+- **Table A** (`dat_07`) = `[[15, 5], [8, 12]]`, N = 40. Pearson and
   Yates fall on opposite sides of .05.
-- **Table B** (`dat_12_table_b`) = `[[8, 2], [1, 5]]`, N = 16. The three
+- **Table B** (`dat_08`) = `[[8, 2], [1, 5]]`, N = 16. The three
   two-sided Fisher conventions diverge.
 
-`probe_1` and `probe_2` were constructed later, to separate a site that computes
+`dat_13` and `dat_14` are precision probes, constructed later to separate a site that computes
 its p-value from the full-precision statistic from one that computes it from the
 rounded statistic it displays. Every table is reconstructed as individual-level
 data in `code/generate_datasets.qmd` and run through {recalc} like any other
@@ -551,7 +543,7 @@ diagnosis %>%
   filter(!matches_recalc) %>%
   transmute(source,
             test,
-            data_set = str_remove(data_set, "^dat_[0-9]+_"),
+            data_set,
             statistic_printed = statistic_reported,
             p_reported = formatC(p_reported, format = "f", digits = 8),
             tail_of_printed_statistic = formatC(p_from_reported_statistic, format = "f", digits = 8),
@@ -588,8 +580,8 @@ reported to seven digits or more — is strong.
 ```{r}
 
 bind_rows(
-  comparison_other %>% mutate(comparison = "GraphPad Prism, 8 edge-case data sets"),
-  comparison_web %>% mutate(comparison = "online calculators, Tables A and B")
+  comparison_other %>% mutate(comparison = "Prism, jamovi and JASP"),
+  comparison_web %>% mutate(comparison = "online calculators")
 ) %>%
   summarize(n_comparisons = n(),
             n_sources = n_distinct(coalesce(source, "GraphPad Prism")),

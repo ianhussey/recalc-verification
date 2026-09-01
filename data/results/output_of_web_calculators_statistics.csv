@@ -1,4 +1,4 @@
-source;analysis;dat_01_near_zero_cell;dat_02_structural_zero_cell;dat_03_unbalanced_48_2;dat_05_zero_variance_both;dat_07_tiny_n8_yates;dat_09_doubled_counts;dat_11_table_a;dat_12_table_b;probe_1;probe_2
+source;analysis;dat_01;dat_02;dat_03;dat_04;dat_05;dat_06;dat_07;dat_08;dat_13;dat_14
 gigacalculator;pearson;NA;NA;NA;NA;NA;NA;5.012788;NA;0.174636;1.014432
 graphpad_quickcalcs;pearson;NA;NA;3.125;50.000;NA;NA;NA;NA;0.175;1.014
 graphpad_quickcalcs;yates;NA;NA;NA;NA;NA;NA;NA;NA;0.009;0.495

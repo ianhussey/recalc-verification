@@ -34,10 +34,11 @@
 >   with **no independent confirmation**. The best known lead is now SISA's
 >   "Exhaustive analysis of 2-by-2 tables", whose content pages currently render
 >   blank (§10.4 of the notes).
-> - **§3's table list is stale.** `dat_04_heteroscedastic` and
->   `dat_10_near_perfect_assoc` have since been retired as uninformative, and
->   `dat_09_duplicated_ids` was renamed `dat_09_doubled_counts` (same 2x2 table).
->   Four further data sets, `dat_13`–`dat_16`, were built after this collection and
+> - **§3's table list is stale.** Two of the tables it lists have since been
+>   retired as uninformative and dropped from the project, and every remaining
+>   data set has since been renamed to a sequential `dat_[number]`, `dat_01` to
+>   `dat_14` — the names used throughout this file are the current ones.
+>   Four further data sets, `dat_09`–`dat_12`, were built after this collection and
 >   have no web-calculator data at all.
 > - **§7's output format was superseded.** The single long-format log it specifies
 >   was collected as asked, then split into the three files named above so the
@@ -126,7 +127,7 @@ it rests on one table.
   malformed, **that is a result** — record it in the notes column with the exact
   error text.
 - Take a screenshot of each result page and save it under `screenshots/` with a
-  filename matching the log row (e.g. `vassarstats_dat_09.png`).
+  filename matching the log row (e.g. `vassarstats_dat_06.png`).
 - Record the exact URL used and the date.
 
 **When to stop and ask**
@@ -145,18 +146,16 @@ are fine.
 
 | data set | row 1 | row 2 | N | note |
 |---|---|---|---|---|
-| `dat_01_near_zero_cell` | 23, 23 | 1, 3 | 50 | tiny expected counts in row 2 |
-| `dat_02_structural_zero_cell` | 10, 9 | 0, 31 | 50 | **contains a zero cell** |
-| `dat_03_unbalanced_48_2` | 30, 18 | 0, 2 | 50 | **zero cell**, row 2 has N = 2 |
-| `dat_04_heteroscedastic` | 24, 1 | 9, 16 | 50 | |
-| `dat_05_zero_variance_both` | 25, 0 | 0, 25 | 50 | **perfect association, two zero cells** |
-| `dat_07_tiny_n8_yates` | 2, 2 | 1, 3 | 8 | N = 8 |
-| `dat_09_duplicated_ids` | 4, 14 | 16, 16 | 50 | |
-| `dat_10_near_perfect_assoc` | 17, 8 | 2, 23 | 50 | |
-| `dat_11_table_a` | 15, 5 | 8, 12 | 40 | already collected for most sites |
-| `dat_12_table_b` | 8, 2 | 1, 5 | 16 | already collected for 3 sites |
-| `probe_1` | 7, 11 | 10, 12 | 40 | **constructed** for section 4a; all expected counts > 7.6 |
-| `probe_2` | 6, 14 | 12, 15 | 47 | **constructed** for section 4a; all expected counts > 7.6 |
+| `dat_01` | 23, 23 | 1, 3 | 50 | tiny expected counts in row 2 |
+| `dat_02` | 10, 9 | 0, 31 | 50 | **contains a zero cell** |
+| `dat_03` | 30, 18 | 0, 2 | 50 | **zero cell**, row 2 has N = 2 |
+| `dat_04` | 25, 0 | 0, 25 | 50 | **perfect association, two zero cells** |
+| `dat_05` | 2, 2 | 1, 3 | 8 | N = 8 |
+| `dat_06` | 4, 14 | 16, 16 | 50 | |
+| `dat_07` | 15, 5 | 8, 12 | 40 | already collected for most sites |
+| `dat_08` | 8, 2 | 1, 5 | 16 | already collected for 3 sites |
+| `dat_13` | 7, 11 | 10, 12 | 40 | **constructed** for section 4a; all expected counts > 7.6 |
+| `dat_14` | 6, 14 | 12, 15 | 47 | **constructed** for section 4a; all expected counts > 7.6 |
 
 Use the `data_set` name exactly as written when logging — it is the join key.
 
@@ -186,16 +185,16 @@ choice below.
 
 | data set | test | true chi-square | H-exact | H-3dp | H-2dp |
 |---|---|---|---|---|---|
-| `dat_07_tiny_n8_yates` | Pearson | 0.533333333333 | 0.465209 | 0.465348 | 0.466607 |
-| `dat_01_near_zero_cell` | Yates | 0.192046404682 | 0.661219 | 0.661257 | 0.662917 |
-| `dat_01_near_zero_cell` | Pearson | 0.921474358974 | 0.337088 | 0.337213 | 0.337475 |
-| `dat_09_duplicated_ids` | Pearson | 3.7037037037 | 0.0542918 | 0.0542822 | 0.0544125 |
-| `dat_09_duplicated_ids` | Yates | 2.63671875 | 0.104419 | 0.104401 | 0.104204 |
-| `dat_11_table_a` | Pearson | 5.01278772379 | 0.0251608 | 0.0251577 | 0.0252013 |
-| `dat_11_table_a` | Yates | 3.68286445013 | 0.0549743 | 0.0549699 | 0.0550689 |
+| `dat_05` | Pearson | 0.533333333333 | 0.465209 | 0.465348 | 0.466607 |
+| `dat_01` | Yates | 0.192046404682 | 0.661219 | 0.661257 | 0.662917 |
+| `dat_01` | Pearson | 0.921474358974 | 0.337088 | 0.337213 | 0.337475 |
+| `dat_06` | Pearson | 3.7037037037 | 0.0542918 | 0.0542822 | 0.0544125 |
+| `dat_06` | Yates | 2.63671875 | 0.104419 | 0.104401 | 0.104204 |
+| `dat_07` | Pearson | 5.01278772379 | 0.0251608 | 0.0251577 | 0.0252013 |
+| `dat_07` | Yates | 3.68286445013 | 0.0549743 | 0.0549699 | 0.0550689 |
 
-`dat_07` and `dat_01` are the strongest of the existing tables — they separate in
-the 4th decimal place, which almost every site prints. `dat_11_table_a` is the
+`dat_05` and `dat_01` are the strongest of the existing tables — they separate in
+the 4th decimal place, which almost every site prints. `dat_07` is the
 table the original finding came from; re-running it confirms nothing new but is a
 cheap consistency check.
 
@@ -225,7 +224,7 @@ site can refuse them: every expected count is above 7.6, so the small-count
 gating that VassarStats and others apply will not trigger, and both p-values sit
 far from .05 so nothing looks borderline or invites a switch to Fisher.
 
-**PROBE-1 — log as `probe_1`. Enter: 7, 11 / 10, 12 (N = 40)**
+**`dat_13` — log as `dat_13`. Enter: 7, 11 / 10, 12 (N = 40)**
 
 | test | true chi-square | H-exact | H-4dp | H-3dp | H-2dp |
 |---|---|---|---|---|---|
@@ -233,7 +232,7 @@ far from .05 so nothing looks borderline or invites a switch to Fisher.
 | Yates | 0.00930016275285 | 0.92317323 | 0.92317390 | 0.92441941 | 0.92034433 |
 | N−1 (Campbell) | 0.170270479733 | 0.67987154 | 0.67984533 | 0.68011181 | 0.68011181 |
 
-**PROBE-2 — log as `probe_2`. Enter: 6, 14 / 12, 15 (N = 47)**
+**`dat_14` — log as `dat_14`. Enter: 6, 14 / 12, 15 (N = 47)**
 
 | test | true chi-square | H-exact | H-4dp | H-3dp | H-2dp |
 |---|---|---|---|---|---|
@@ -244,7 +243,7 @@ far from .05 so nothing looks borderline or invites a switch to Fisher.
 Use the **N−1 row for MedCalc**, which computes the Campbell statistic rather
 than Pearson. Use the Pearson and Yates rows everywhere else.
 
-Read the predictions like this. On PROBE-1, a site printing `0.6760` computes p
+Read the predictions like this. On `dat_13`, a site printing `0.6760` computes p
 correctly; `0.6761` means it rounds its statistic to 4 dp first; `0.6757` means
 3 dp, like biomath; `0.6801` means 2 dp, like VassarStats. For Statulator at
 3 dp, `0.676` is correct and `0.680` is the 2 dp defect.
@@ -259,17 +258,17 @@ entered wrongly and nothing else collected in that session can be trusted.
 ## 5. Priority 2 — edge-case handling
 
 None of the online calculators have been tested on the awkward tables, which is
-where implementations are most likely to break. Run `dat_02`, `dat_03`, `dat_05`
-and `dat_07` through as many sites as you can.
+where implementations are most likely to break. Run `dat_02`, `dat_03`, `dat_04`
+and `dat_05` through as many sites as you can.
 
 For each, record what happens:
 
 - Does the site accept a zero cell, or refuse?
 - Does it warn about small expected counts, and what exactly does it say?
 - Does it silently switch to a different test (e.g. to Fisher)?
-- For `dat_05` (perfect association, p is astronomically small), what does it
+- For `dat_04` (perfect association, p is astronomically small), what does it
   print — a number, `0`, `< 0.0001`, or an error?
-- For `dat_07` (N = 8), does it warn that the chi-square approximation is
+- For `dat_05` (N = 8), does it warn that the chi-square approximation is
   inappropriate?
 
 The wording of warnings matters and should be quoted verbatim in the notes.
@@ -281,7 +280,7 @@ The wording of warnings matters and should be quoted verbatim in the notes.
 ### 6a. Sites never verified against live output
 
 These are listed in the project's comparison document as untested assumptions.
-Establish what each actually computes by entering `dat_11_table_a` (15, 5 / 8,
+Establish what each actually computes by entering `dat_07` (15, 5 / 8,
 12) and comparing against the fingerprints below.
 
 - `statscalculators.com/calculators/hypothesis-testing/chi-square-test-of-independence-calculator`
@@ -306,7 +305,7 @@ Establish what each actually computes by entering `dat_11_table_a` (15, 5 / 8,
   with and without Yates. Add any 2x2 calculator it links that is not already in
   this brief.
 
-**Fingerprint for `dat_11_table_a`:** 0.0252 = Pearson; 0.0550 = Yates; 0.0271 =
+**Fingerprint for `dat_07`:** 0.0252 = Pearson; 0.0550 = Yates; 0.0271 =
 N-1/Campbell; 0.0234 = likelihood-ratio G; 0.110 = "Edwards" (1.0 continuity
 correction); 0.0536 = Fisher two-sided; 0.0426 = Fisher mid-p.
 
@@ -319,7 +318,7 @@ test at `danielsoper.com/statcalc/calculator.aspx?id=29`, free and without login
 taking the four cell counts a/b/c/d. It reports **both the exact hypergeometric
 point probability and the two-tailed p**. That makes it unusually valuable here:
 the point probability is precisely the quantity needed to settle the mid-p
-question in section 6b. Run `dat_11_table_a` and `dat_12_table_b` on it and
+question in section 6b. Run `dat_07` and `dat_08` on it and
 record both numbers.
 
 **SocSciStatistics has two different chi-square calculators**, and the project
@@ -337,8 +336,8 @@ on any table, that is a finding in its own right and worth flagging immediately.
 ### 6a-iii. Additional calculators to assess
 
 Found by search; none has been characterised by this project. For each, run
-`dat_11_table_a` first and match against the fingerprint above to identify the
-method, then run PROBE-1 and PROBE-2 to determine its precision behaviour.
+`dat_07` first and match against the fingerprint above to identify the
+method, then run `dat_13` and `dat_14` to determine its precision behaviour.
 
 | calculator | URL | why it is worth including |
 |---|---|---|
@@ -364,12 +363,12 @@ the project's own SciPy reference. Finding a site that implements them would be
 valuable.
 
 - **Likelihood-ratio / G test.** `statskingdom.com` reportedly offers a G-test as
-  a separate tool. Find it and run `dat_11_table_a` (expected 0.0234) and
-  `dat_12_table_b` (expected 0.0107).
+  a separate tool. Find it and run `dat_07` (expected 0.0234) and
+  `dat_08` (expected 0.0107).
 - **Fisher mid-p.** No site in the project currently reports a mid-p value.
   Candidates worth checking: **OpenEpi** (`openepi.com`, Two-by-Two table),
   **EpiTools** (`epitools.ausvet.com.au`), and any epidemiology-oriented
-  calculator. On `dat_12_table_b` the conventions separate cleanly:
+  calculator. On `dat_08` the conventions separate cleanly:
   **0.0350** = minlike, **0.0490** = doubling, **0.0232** = mid-p (minlike
   based), **0.0253** = mid-p (doubling based). Recording which of these a tool
   returns pins down its convention exactly.
@@ -377,7 +376,7 @@ valuable.
 ### 6c. Fisher conventions not yet pinned down
 
 Several sites have a Fisher page whose two-sided convention is unknown. Run
-`dat_12_table_b` (8, 2 / 1, 5) on each and record the two-sided value — 0.0350
+`dat_08` (8, 2 / 1, 5) on each and record the two-sided value — 0.0350
 means minlike, 0.0490 means doubling.
 
 - `socscistatistics.com/tests/fisher/`
@@ -409,7 +408,7 @@ One row per number you read off a screen. Column meanings:
   `thecalcs`, `cuhk_2x2`, `appinio`, `numiqo`, `statscalculators`.
 - `url` — the exact page used.
 - `date_collected` — ISO date, e.g. `2026-08-13`.
-- `data_set` — exactly as in section 3, e.g. `dat_09_duplicated_ids`, `probe_1`.
+- `data_set` — exactly as in section 3, e.g. `dat_06`, `dat_13`.
 - `analysis` — which test this row is. Use these names where they apply:
   `pearson`, `yates`, `edwards_chisq`, `n1_chisq`, `likelihood_ratio`,
   `fisher_minlike`, `fisher_doubling`, `fisher_midp`, `fisher_one_tailed`. If a
@@ -435,7 +434,7 @@ reader would need in order to repeat what you did.
 **Worked example row:**
 
 ```
-biomath_med_uth_gr;https://www.biomath.med.uth.gr/...;2026-08-13;dat_09_duplicated_ids;pearson;3.704;0.05428220;1;default;expected counts warning not shown
+biomath_med_uth_gr;https://www.biomath.med.uth.gr/...;2026-08-13;dat_06;pearson;3.704;0.05428220;1;default;expected counts warning not shown
 ```
 
 ---

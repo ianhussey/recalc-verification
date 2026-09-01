@@ -37,7 +37,7 @@
 > - **statpages.info hosts its own 2×2 calculator**, not just links. It is the **first
 >   tool here to print both Fisher two-sided conventions side by side and name them**,
 >   alongside Pearson, Yates and N−1 (§3b, §4, §5).
-> - **The `dat_05` extreme-tail discrepancy is not idiosyncratic to Statskingdom** —
+> - **The `dat_04` extreme-tail discrepancy is not idiosyncratic to Statskingdom** —
 >   LibreTexts reproduces it to ten digits, so two independent implementations share
 >   the same approximation (§3b).
 > - **The likelihood-ratio G test now has a named lead** (SISA), but SISA's pages
@@ -118,13 +118,13 @@ A caveat that matters for reproducibility work: several of these sites have been
 - Both the 2×2 page (`/tests/chisquare/`) and the R×C page (`/tests/chisquare2/`) now resolve to a **rebuilt React calculator** that returns **uncorrected Pearson χ²** plus Cramér's V.
 - **Table A returned χ² = 5.0128, p = 0.025161, Cramér's V = 0.3540** — i.e. no Yates correction.
 - **Reproducibility flag**: older versions of SocSciStatistics' 2×2 tool were widely cited as applying **Yates' correction** (and reporting it prominently). Papers that used it for its Yates value will **not reproduce** on the current site, which now gives the more liberal Pearson p. Verify the vintage before trusting a citation to "socscistatistics".
-- **Correction (13 Aug 2026): the two pages are one engine, not two code paths.** Run side by side on `probe_1`, `probe_2`, `dat_07` and Table A, `/tests/chisquare/calculator/` and `/tests/chisquare2/calculator/` return byte-for-byte identical output — same statistic, same 6 dp p, same Cramér's V, same layout. They cannot disagree. (Logged separately as `socscistatistics_2x2` and `socscistatistics_rxc` so the identity is visible in the data.)
-- **Precision: clean.** `probe_1` → 0.676024, `probe_2` → 0.313843, both the full-precision values. Rules out 4 dp, 3 dp and 2 dp rounding.
-- **Small-count handling: silent.** No warning on `dat_07` (N = 8) or on zero cells. On `dat_05` it contradicts itself — the results field prints `p-value = 0.000000` while the prose immediately below says `p = < 0.001`; a user copying the field gets a literal zero.
+- **Correction (13 Aug 2026): the two pages are one engine, not two code paths.** Run side by side on `dat_13`, `dat_14`, `dat_05` and Table A, `/tests/chisquare/calculator/` and `/tests/chisquare2/calculator/` return byte-for-byte identical output — same statistic, same 6 dp p, same Cramér's V, same layout. They cannot disagree. (Logged separately as `socscistatistics_2x2` and `socscistatistics_rxc` so the identity is visible in the data.)
+- **Precision: clean.** `dat_13` → 0.676024, `dat_14` → 0.313843, both the full-precision values. Rules out 4 dp, 3 dp and 2 dp rounding.
+- **Small-count handling: silent.** No warning on `dat_05` (N = 8) or on zero cells. On `dat_04` it contradicts itself — the results field prints `p-value = 0.000000` while the prose immediately below says `p = < 0.001`; a user copying the field gets a literal zero.
 - Separate **Fisher exact** page (`/tests/fisher/calculator/`) — **and it has a serious defect.**
   - **Table A → 0.031541**, where MedCalc, GraphPad, Statskingdom, Daniel Soper, OpenEpi and Omni all return **0.05355099**. Table A is the one table where minlike and doubling coincide, so *no convention choice explains this*. At α = .05 it flips the verdict: the site reports "statistically significant" where the correct two-sided Fisher does not.
-  - It is **not** systematic: the same page is correct on Table B (0.034965, minlike), `dat_07` (1.000000), `dat_09` (0.074247), `dat_10` (0.000022) and `probe_1` (0.754699).
-  - The wrong value equals *minlike minus the point probability* for that table. The obvious explanation — an equally probable mirror table dropped by a strict `<` comparison — **was tested and refuted**: `dat_07` has the same structure and returned the correct 1.000000, not the 0.571429 tie-dropping predicts. Mechanism still unknown. Reproduced twice including after Reset.
+  - It is **not** systematic: the same page is correct on Table B (0.034965, minlike), `dat_05` (1.000000), `dat_06` (0.074247) and `dat_13` (0.754699).
+  - The wrong value equals *minlike minus the point probability* for that table. The obvious explanation — an equally probable mirror table dropped by a strict `<` comparison — **was tested and refuted**: `dat_05` has the same structure and returned the correct 1.000000, not the 0.571429 tie-dropping predicts. Mechanism still unknown. Reproduced twice including after Reset.
 
 ### biomath.med.uth.gr (Chi-square test of independence) [Code + Output]
 - Client-side JS. Its own code comment defines the continuity parameter: **`0 = no correction, 0.5 = Yates, 1 = Edwards`**. It reports three rows: **Pearson χ², Yates χ² (|O−E|−0.5), and "Edwards' χ²" (|O−E|−1.0)** with a p-value for each.
@@ -138,26 +138,26 @@ A caveat that matters for reproducibility work: several of these sites have been
 - **Live-verified on Table A**: default (**Pearson**) → p = 0.025; switching to the **Yates** option → p = 0.055. The default is Pearson (uncorrected).
 - Also reports **odds ratio / relative risk with CIs** and generates interpretation text.
 - **Correction (13 Aug 2026): the configurable rounding goes to 10 decimal places**, under Options → Round-off ("P values to" and "all other results to"; defaults 3 and 2). This makes Statulator a *high-precision* source, not the 2-s.f. tool assumed in §4 of the July draft.
-- **Precision: clean.** With round-off at 10: `probe_1` Pearson → χ² 0.1746363895, **p = 0.6760237497**; `probe_1` Yates → **0.9231732282**; `probe_2` Pearson → **0.3138434830**; `probe_2` Yates → **0.4815936322**. All match the full-precision reference to nine decimals.
-- **Small-count handling: warns, and well.** On `dat_07` it prints *"The chi-square test results may not be valid because the expected frequency of at least one of the cells is less than 5. Conduct the Fisher's exact test or consult a statistician"* and displays the expected frequencies; on `dat_03` the same warning with "less than 1".
-- **One bug worth knowing**: on `dat_05` (perfect association) it prints `P-value: <1e-10` alongside an odds ratio of `Infinity` and a **95% CI of `(NaN, Infinity)`** — NaN leaks into user-facing output.
+- **Precision: clean.** With round-off at 10: `dat_13` Pearson → χ² 0.1746363895, **p = 0.6760237497**; `dat_13` Yates → **0.9231732282**; `dat_14` Pearson → **0.3138434830**; `dat_14` Yates → **0.4815936322**. All match the full-precision reference to nine decimals.
+- **Small-count handling: warns, and well.** On `dat_05` it prints *"The chi-square test results may not be valid because the expected frequency of at least one of the cells is less than 5. Conduct the Fisher's exact test or consult a statistician"* and displays the expected frequencies; on `dat_03` the same warning with "less than 1".
+- **One bug worth knowing**: on `dat_04` (perfect association) it prints `P-value: <1e-10` alongside an odds ratio of `Infinity` and a **95% CI of `(NaN, Infinity)`** — NaN leaks into user-facing output.
 
 ### standarddeviationcalculator.io (Chi-Square Calculator) [Output — fully verified]
 - General r×c **Pearson only**: E = (row total × col total) / grand total, df = (r−1)(c−1).
 - **Live-verified on Table A**: it prints the step-by-step solution — expected frequencies 11.5 / 8.5 / 11.5 / 8.5, per-cell chi-square points 1.065 / 1.441 / 1.065 / 1.441, **Chi-square = 5.0128, p-value 0.0252, "Significant at p < 0.05."** Plain uncorrected Pearson, matching the reference exactly.
 - **No continuity correction, no Fisher, no small-expected-count warning.** For a 2×2 it returns the liberal Pearson p with no caveat — a poor fit for small-sample RCT tables but presented (with an authoritative step-by-step and PDF download) as definitive.
-- **Correction (13 Aug 2026): this site HAS the rounded-statistic defect, at 4 dp.** It was listed as "not determinable" in the July draft. On **`probe_1` it prints χ² = 0.1746 and p = 0.6761** — and 0.6761 is the chi-square tail of 0.1746, not of the full-precision 0.17463638947 (which gives 0.6760). This is the fourth affected site and the first found at 4 dp.
-- **A second, separate oddity: its displayed statistic is not always the correct rounding of the true one.** On `probe_2` it prints χ² = **1.0145** where the reference is 1.01443167 (correct 4 dp rounding: 1.0144); on `dat_07` it prints **0.5334** where the reference is 0.5333333. Its p is reliably the tail of *whatever it displays* — so "p computed from the displayed statistic" holds throughout, but "the displayed statistic is the correctly rounded true statistic" does not. The upward drift is undiagnosed.
-- On `dat_05` it prints p in scientific notation, `1.5374E-12`.
+- **Correction (13 Aug 2026): this site HAS the rounded-statistic defect, at 4 dp.** It was listed as "not determinable" in the July draft. On **`dat_13` it prints χ² = 0.1746 and p = 0.6761** — and 0.6761 is the chi-square tail of 0.1746, not of the full-precision 0.17463638947 (which gives 0.6760). This is the fourth affected site and the first found at 4 dp.
+- **A second, separate oddity: its displayed statistic is not always the correct rounding of the true one.** On `dat_14` it prints χ² = **1.0145** where the reference is 1.01443167 (correct 4 dp rounding: 1.0144); on `dat_05` it prints **0.5334** where the reference is 0.5333333. Its p is reliably the tail of *whatever it displays* — so "p computed from the displayed statistic" holds throughout, but "the displayed statistic is the correctly rounded true statistic" does not. The upward drift is undiagnosed.
+- On `dat_04` it prints p in scientific notation, `1.5374E-12`.
 
 ### GraphPad QuickCalcs — `graphpad.com/quickcalcs/contingency1` [Docs + Output — fully verified]
 - The test selector defaults to **Fisher's exact test** (radio pre-checked), with two alternates: **"Chi-square"** (no correction) and **"Chi-square with Yates' correction."** The tails selector defaults to **"Two-tailed (recommended)."** So a user who just types counts and hits Calculate gets **Fisher two-sided** — *not* a chi-square at all.
 - **Live-verified on Table A** (all three tests): Fisher two-tailed P = **0.0536**; Chi-square without Yates χ² = 5.013, P = **0.0252**; Chi-square with Yates χ² = 3.683, P = **0.0550**. All match the reference exactly.
 - **Fisher convention pinned to minlike**: Table B → two-tailed P = **0.0350** (the minlike value, not the doubling value 0.0490).
 - Note the wording GraphPad attaches: Fisher P = 0.0536 is reported as *"not quite statistically significant,"* while the same data under Chi-square-without-Yates (P = 0.0252) is *"statistically significant."* Same table, same site, opposite verdicts depending on the radio button.
-- **Resolved (13 Aug 2026): GraphPad is CLEAN — it does not share the biomath defect.** This was the most important open question in the July draft, since GraphPad displays χ² to 3 dp exactly as biomath does but reports P to 4, so no previously collected value could distinguish the two. On **`probe_1` Pearson it returns 0.6760**, the full-precision value, excluding 4 dp (0.6761), 3 dp (0.6757) and 2 dp (0.6801). Confirmed on `probe_2` Pearson (0.3138) and both Yates rows (0.9232, 0.4816).
+- **Resolved (13 Aug 2026): GraphPad is CLEAN — it does not share the biomath defect.** This was the most important open question in the July draft, since GraphPad displays χ² to 3 dp exactly as biomath does but reports P to 4, so no previously collected value could distinguish the two. On **`dat_13` Pearson it returns 0.6760**, the full-precision value, excluding 4 dp (0.6761), 3 dp (0.6757) and 2 dp (0.6801). Confirmed on `dat_14` Pearson (0.3138) and both Yates rows (0.9232, 0.4816).
 - Entry quirk: the results page **displays the table transposed** relative to entry (groups become columns). Chi-square and two-tailed Fisher are invariant under transpose so the values are unaffected, but it alarms people.
-- Small-count handling is **less protective than assumed**: on `dat_03` (zero cell, row N = 2) it returned χ² = 3.125, P = 0.0771 with **no** expected-count warning, and on `dat_05` it prints `The two-tailed P value is less than 0.0001`.
+- Small-count handling is **less protective than assumed**: on `dat_03` (zero cell, row N = 2) it returned χ² = 3.125, P = 0.0771 with **no** expected-count warning, and on `dat_04` it prints `The two-tailed P value is less than 0.0001`.
 - Aside worth noting for a validation project: GraphPad's own knowledge base openly documents historical **bugs** in Prism (e.g. a hazard-ratio CI bug in Prism 6, fixed in 7.0). Reputable ≠ infallible.
 
 ### VassarStats — `vassarstats.net/tab2x2.html` [Output — fully verified] — ⚠️ **SITE OFFLINE as of 13 Aug 2026**
@@ -177,8 +177,8 @@ A caveat that matters for reproducibility work: several of these sites have been
 
 ### quantpsy.org (Preacher interactive chi-square) [Output]
 - Goodness-of-fit and independence (2×2 up to larger). **Live-verified on Table A**: it reports **both** an uncorrected Pearson result (χ² = 5.013, p = 0.02515767) **and** a Yates-corrected result (χ² = 3.683, p = 0.05496986) side by side. (Correction to an earlier assumption: it does *not* force Yates — it shows both.) The page cautions that the Yates value should be used only for 1-df tables.
-- **Strengthened 13 Aug 2026: the 3 dp rounded-statistic defect now rests on five tables, not one.** quantpsy hit the 3 dp prediction to all eight printed digits on `probe_1` (Pearson 0.67570585, Yates 0.92441941), `probe_2` (0.31394647, 0.48170536), `dat_01` (0.33721254, 0.66125722), `dat_09` (0.05428219, 0.10440052) and `dat_07` (0.46534832) — tables it had never been run on, with predictions fixed in advance. This is now the best-evidenced instance of the defect, and with biomath unreachable it is currently the **only** live positive control.
-- Its status field carries the warnings, verbatim: *"At least 20% of expected frequencies are less than 5 !!"* and *"At least one expected frequency is less than 1 !!"*. On `dat_05` it prints a literal `0` for both p-values.
+- **Strengthened 13 Aug 2026: the 3 dp rounded-statistic defect now rests on five tables, not one.** quantpsy hit the 3 dp prediction to all eight printed digits on `dat_13` (Pearson 0.67570585, Yates 0.92441941), `dat_14` (0.31394647, 0.48170536), `dat_01` (0.33721254, 0.66125722), `dat_06` (0.05428219, 0.10440052) and `dat_05` (0.46534832) — tables it had never been run on, with predictions fixed in advance. This is now the best-evidenced instance of the defect, and with biomath unreachable it is currently the **only** live positive control.
+- Its status field carries the warnings, verbatim: *"At least 20% of expected frequencies are less than 5 !!"* and *"At least one expected frequency is less than 1 !!"*. On `dat_04` it prints a literal `0` for both p-values.
 
 ### Omni Calculator — `omnicalculator.com/statistics` [Output/structure]
 - **Inspected live.** Its main **"Chi-Square Calculator"** is not a contingency-table test at all: it takes **Observed** and **Expected** values you supply and accumulates χ² = Σ(O−E)²/E. It does **not** compute expected counts for you and applies **no** continuity correction. Whatever expecteds (and hence whatever implicit method) you feed it drive the answer — a category-of-tool that is easy to misuse.
@@ -191,7 +191,7 @@ A caveat that matters for reproducibility work: several of these sites have been
 
 ### Others in your list — **all [Inferred] entries below were resolved 13 Aug 2026**
 
-- **statscalculators.com** [Output] — **two corrections.** (1) It applies **Yates' continuity correction by default** for a 2×2, *not* uncorrected Pearson: Table A → χ² = 3.683, p = 0.055, and its own on-page documentation states the "Modified Formula with Yates Continuity Correction (for 2x2 tables)". Since Table A is exactly where Yates and Pearson straddle .05, users of this site get "not significant" where a Pearson site gives "significant". (2) **It emits no R code** — the feature that made it "the most auditable of the set" in the July draft was not present anywhere in its output; its exports are Excel, Text, Markdown, Word, PDF, LaTeX and an AI Report. Precision: **clean** (`probe_1` Yates → 0.9232). UI oddity: its results table prints the word "Significant" as a header even when the interpretation below says the null is not rejected.
+- **statscalculators.com** [Output] — **two corrections.** (1) It applies **Yates' continuity correction by default** for a 2×2, *not* uncorrected Pearson: Table A → χ² = 3.683, p = 0.055, and its own on-page documentation states the "Modified Formula with Yates Continuity Correction (for 2x2 tables)". Since Table A is exactly where Yates and Pearson straddle .05, users of this site get "not significant" where a Pearson site gives "significant". (2) **It emits no R code** — the feature that made it "the most auditable of the set" in the July draft was not present anywhere in its output; its exports are Excel, Text, Markdown, Word, PDF, LaTeX and an AI Report. Precision: **clean** (`dat_13` Yates → 0.9232). UI oddity: its results table prints the word "Significant" as a header even when the interpretation below says the null is not rejected.
 - **appinio.com** [Output] — **category error, like Daniel Soper's chi-square entry.** It is **not a contingency-table test**. Its form takes an **Observed and an Expected frequency per group**, so the user supplies the expecteds and it accumulates Σ(O−E)²/E — the same class of tool as Omni's *main* Chi-Square Calculator. A 2×2 of counts cannot be entered, so it has no fingerprint and cannot be compared. Loads fully without signing up.
 - **statisticscalculators.com** [Output] — **no chi-square test of independence exists.** Now branded "Free Statistics Calculators, powered by 365 Data Science"; none of its 52 calculators is a test of independence or a Fisher exact test. Its only chi-square-adjacent tool is a P-Value Calculator that converts an already-computed statistic into a p — a distribution lookup. **Drop from the comparison set.**
 - **numiqo.com** [Structure] — loads without a login and states "no data is sent to the cloud", though the nav carries Login and Pricing. But it is a *Contingency Table Maker*: input is a **case-level grid, one row per case**, so entering a 2×2 means typing 40–50 individual records rather than four counts. Not a summary-count calculator; a different input paradigm rather than a refusal.
@@ -204,7 +204,7 @@ A caveat that matters for reproducibility work: several of these sites have been
 - **GigaCalculator**, **Statology**, **iCalcu** [Output]. All three are **uncorrected Pearson, clean**, with no Yates option, no Fisher and no small-count warning. Table A → 0.025161 on all three. GigaCalculator and Statology give numerically identical output throughout. **iCalcu is reference-grade**: it prints the statistic to 12 significant figures and p to 12 decimal places (Table A → 5.012787723785 / 0.0251607592), matching the full-precision reference exactly — a useful cross-check alongside Statskingdom and Statulator.
 - **StatsUnlock** — `statsunlock.com/fishers-exact-test-calculator/` [Output]. Free, no signup. Table B → **0.035** ⇒ **minlike**. p printed to only 3 dp.
 - **Omni Calculator (Fisher page)** — `omnicalculator.com/statistics/fishers-exact-test` [Output]. Table A → **0.05355099**, Table B → **0.034965035** ⇒ **minlike**. Its agreement with five other tools on Table A is what establishes that the SocSciStatistics Fisher value there is *wrong* rather than a convention difference.
-- **TheCalcs** — `thecalcs.com/.../fishers-exact-test-calculator` [Output]. ⚠️ **This calculator never computes a Fisher p-value.** The card labelled *P-Value* returned exactly **0.0500** on every table tried — Table B (true 0.0350), `probe_1` (true 0.7547) and a stale default table — and **stayed 0.0500 when the significance level was changed to 0.01**, so it is neither a computed p nor an echo of α. Its chi-square and odds-ratio cards *are* correct (6.112/20.000 and 0.175/0.764), which makes the constant harder to notice. Its **"95% Confidence Interval for Odds Ratio" is also fabricated**: exactly `[OR × 0.3, OR × 3]` in all three observed cases — `[6.000, 60.000]` for OR 20, `[0.900, 9.000]` for OR 3, `[0.229, 2.291]` for OR 0.764. **Do not use; flag any result citing it.**
+- **TheCalcs** — `thecalcs.com/.../fishers-exact-test-calculator` [Output]. ⚠️ **This calculator never computes a Fisher p-value.** The card labelled *P-Value* returned exactly **0.0500** on every table tried — Table B (true 0.0350), `dat_13` (true 0.7547) and a stale default table — and **stayed 0.0500 when the significance level was changed to 0.01**, so it is neither a computed p nor an echo of α. Its chi-square and odds-ratio cards *are* correct (6.112/20.000 and 0.175/0.764), which makes the constant harder to notice. Its **"95% Confidence Interval for Odds Ratio" is also fabricated**: exactly `[OR × 0.3, OR × 3]` in all three observed cases — `[6.000, 60.000]` for OR 20, `[0.900, 9.000]` for OR 3, `[0.229, 2.291]` for OR 0.764. **Do not use; flag any result citing it.**
 
 ### 3b. Sites added or resolved in the third pass, 13 Aug 2026
 
@@ -249,10 +249,10 @@ chasing them.
   **5.012787723785166**, p = **0.025160759200381078**. In every one of the eleven tables
   run, the printed statistic is bit-for-bit the full-precision Pearson value and p
   agrees with the reference tail to 10–14 significant figures.
-- **Precision: clean.** `probe_1` → **0.6760237497654875**, matching H-exact to 13
+- **Precision: clean.** `dat_13` → **0.6760237497654875**, matching H-exact to 13
   decimal places and excluding 4 dp (0.67605559), 3 dp (0.67570585) and 2 dp
-  (0.68011181) outright. Confirmed on `probe_2` (0.31384348317673993).
-- **A useful cross-check on the extreme tail.** On `dat_05` it prints
+  (0.68011181) outright. Confirmed on `dat_14` (0.31384348317673993).
+- **A useful cross-check on the extreme tail.** On `dat_04` it prints
   `1.5374368445009168e-12`, which agrees with **Statskingdom's `1.537436845e-12` to ten
   digits** and differs from `output_of_recalc.csv`'s `1.5374597944280347e-12` by 1.5e-5
   relative. §6 previously read this as a quirk of Statskingdom's tail algorithm; two
@@ -289,12 +289,12 @@ chasing them.
   Fisher 0.054 (both conventions coincide here), point probability 0.022. **Table B** →
   6.112/0.013, 3.810/0.051, 5.730/0.017, Fisher 0.035 / 0.049, point 0.024. Every value
   on all eight tables run matches the reference at the 3 dp it prints.
-- **Precision: clean, within what 3 dp can test.** `probe_1` *Pearson* cannot
+- **Precision: clean, within what 3 dp can test.** `dat_13` *Pearson* cannot
   discriminate (exact, 4 dp and 3 dp all print 0.676), but the *Yates* row can: it
   printed **0.923**, where H-exact rounds to 0.923, the 3 dp hypothesis prints 0.924 and
   the 2 dp hypothesis 0.920. **3 dp and 2 dp are excluded; 4 dp is not testable here.**
 - **Edge cases: accepts everything, warns about nothing.** No small-expected-count
-  warning on `dat_07` (N = 8) or on zero cells. On `dat_02`, `dat_03` and `dat_05` it
+  warning on `dat_05` (N = 8) or on zero cells. On `dat_02`, `dat_03` and `dat_04` it
   reports Odds Ratio `Inf` with a **95% CI of `NaN` to `Inf`** — the same NaN leak
   Statulator shows. Where p vanishes, every p field prints the literal **`0.000`**, so
   no magnitude survives — while its own *"Verification of computational accuracy"*
@@ -317,25 +317,25 @@ chasing them.
 
 | Site | Default for a 2×2 | Correction available? | Fisher? | Small-N warning? | Verified Table A p | χ² p from **rounded** statistic? | Evidence |
 |---|---|---|---|---|---|---|---|
-| MedCalc (chi-square & proportions) | **N−1 (Campbell)** | N−1 only; Yates deprecated | Yes — minlike two-sided | **No** — silent on N=8 and on zero cells | **0.0271** (both routes) | **No** — `probe_1` N−1 → 0.6799, the exact value | Docs + Output |
-| SocSciStatistics (current; both pages = one engine) | **Pearson (no Yates)** | No | Separate page — **defective on Table A** | **No** — silent; contradicts itself on `dat_05` | **0.025161** | **No** — `probe_1` → 0.676024, the exact value | Output |
+| MedCalc (chi-square & proportions) | **N−1 (Campbell)** | N−1 only; Yates deprecated | Yes — minlike two-sided | **No** — silent on N=8 and on zero cells | **0.0271** (both routes) | **No** — `dat_13` N−1 → 0.6799, the exact value | Docs + Output |
+| SocSciStatistics (current; both pages = one engine) | **Pearson (no Yates)** | No | Separate page — **defective on Table A** | **No** — silent; contradicts itself on `dat_04` | **0.025161** | **No** — `dat_13` → 0.676024, the exact value | Output |
 | biomath.med.uth.gr | Pearson + Yates + **Edwards** (all shown) | 0 / 0.5 / 1.0 | No | Yes (exp<1, >20% exp<5) | **0.02516 / 0.05497 / 0.10974** | **Yes** — χ² to **3 dp**; error **1.2e−4** (Pearson), **8.1e−5** (Yates) on Table A | Code + Output |
-| Statulator | **Pearson** default; Yates optional | Yes (radio) | No (OR/RR instead) | **Yes** — explicit, quotes exp<5 and exp<1, suggests Fisher | **0.025** (Pearson) / **0.055** (Yates) | **No** — round-off is configurable to **10 dp**; `probe_1` → 0.6760237497 | Docs + Output |
-| standarddeviationcalculator.io | **Pearson (no Yates)** | No | No | **No** | **0.0252** (χ² 5.0128) | **YES — 4 dp.** `probe_1` → χ² 0.1746, **p 0.6761** = tail of 0.1746, not of 0.17463639 (0.6760) | Output |
-| GraphPad QuickCalcs | **Fisher two-tailed** default; chi-sq ±Yates optional | Yes | **Yes — default** (minlike) | **Not always** — none shown on `dat_03` | **0.0536 Fisher / 0.0252 / 0.0550** | **No** — `probe_1` Pearson → 0.6760, the exact value | Docs + Output |
+| Statulator | **Pearson** default; Yates optional | Yes (radio) | No (OR/RR instead) | **Yes** — explicit, quotes exp<5 and exp<1, suggests Fisher | **0.025** (Pearson) / **0.055** (Yates) | **No** — round-off is configurable to **10 dp**; `dat_13` → 0.6760237497 | Docs + Output |
+| standarddeviationcalculator.io | **Pearson (no Yates)** | No | No | **No** | **0.0252** (χ² 5.0128) | **YES — 4 dp.** `dat_13` → χ² 0.1746, **p 0.6761** = tail of 0.1746, not of 0.17463639 (0.6760) | Output |
+| GraphPad QuickCalcs | **Fisher two-tailed** default; chi-sq ±Yates optional | Yes | **Yes — default** (minlike) | **Not always** — none shown on `dat_03` | **0.0536 Fisher / 0.0252 / 0.0550** | **No** — `dat_13` Pearson → 0.6760, the exact value | Docs + Output |
 | VassarStats ⚠️ **OFFLINE** | **both** Yates (shown first) & Pearson | Both shown | Yes (1- & 2-tailed, minlike) | Yes (χ² gated on exp ≥ 5) | **0.055069 (Yates) & 0.025201 (Pearson)** | **Yes** — χ² to only **2 dp**; error **1.6e−3** (Pearson), **1.7e−3** (Yates) on Table A. Its Fisher P is unaffected | Output — **no longer re-verifiable, site gone** |
 | quantpsy | **both** Pearson & Yates shown | Both reported | No | 1-df only caution | **0.02516 & 0.05497** | **Yes** — identical values to biomath; error **1.2e−4 / 8.1e−5** | Output |
 | Omni Calculator | main tool = manual Σ(O−E)²/E; separate Yates/Fisher tools | Yes (separate tools) | Yes (separate) | per-tool | user-supplied expecteds | n/a — user supplies the expecteds | Output/structure |
 | Statskingdom | **Pearson** default; Yates via continuity toggle | Yes (toggle) | Yes (same page, minlike) | Yes | **0.025161 (off) / 0.054974 (on)** | **No** — χ² printed to 16 s.f., p is the exact tail to ~1e−11 | Output |
-| **statscalculators.com** | **Yates** (corrected 13 Aug) | Not exposed | No | interpretation text | **0.055** (χ² 3.683) | **No** — `probe_1` Yates → 0.9232 | Output |
+| **statscalculators.com** | **Yates** (corrected 13 Aug) | Not exposed | No | interpretation text | **0.055** (χ² 3.683) | **No** — `dat_13` Yates → 0.9232 | Output |
 | **OpenEpi** | prints Pearson, Yates, **N−1**, Fisher **and Mid-P** together | All shown | **Yes — doubling** | Yes, explicit | **0.02516 / 0.05498 / 0.02705 / 0.05355 / 0.03154** | Not determinable — 4 s.f. | Output |
-| **GigaCalculator** / **Statology** | **Pearson (no Yates)** | No | No | **No** | **0.025161** (both, identical) | **No** — `probe_1` → 0.676024 | Output |
-| **iCalcu** | **Pearson (no Yates)** | No | No | **No** | **0.0251607592** | **No** — 12 dp; `probe_1` → 0.676023749765 | Output |
+| **GigaCalculator** / **Statology** | **Pearson (no Yates)** | No | No | **No** | **0.025161** (both, identical) | **No** — `dat_13` → 0.676024 | Output |
+| **iCalcu** | **Pearson (no Yates)** | No | No | **No** | **0.0251607592** | **No** — 12 dp; `dat_13` → 0.676023749765 | Output |
 | **Daniel Soper (Fisher)** | Fisher only | n/a | **Yes — minlike**, plus the **point probability** | n/a | **0.05355099** (point prob 0.02201044) | n/a — no chi-square statistic | Output |
 | **StatsUnlock** / **Omni (Fisher page)** | Fisher only | n/a | **Yes — minlike** | n/a | Omni **0.05355099**; StatsUnlock Table B **0.035** | n/a | Output |
 | **TheCalcs (Fisher)** ⚠️ | Fisher only — **but p is never computed** | n/a | **Nominally**; returns a constant | n/a | **0.0500 on every table**; OR CI fabricated as [OR×0.3, OR×3] | n/a | Output |
-| **LibreTexts** (added 13 Aug, 3rd pass) | **Pearson (no Yates)** | No | No | **No** — silent throughout | **0.025160759200381078** (χ² to 16 s.f.) | **No** — `probe_1` → 0.6760237497654875, exact to 13 dp | Output |
-| **statpages.info JavaStat** (added 13 Aug, 3rd pass) | prints Pearson, Yates **and** N−1 together | Both shown | **Yes — both conventions, labelled**: minlike **and** Rosner doubling, plus both one-sided tails and the point probability | **No** — silent; leaks `NaN` in the OR CI on zero-cell tables | **0.025 / 0.055 / 0.027**, Fisher **0.054** | **No** — `probe_1` Yates → 0.923 excludes 3 dp (0.924) and 2 dp (0.920); 4 dp not testable at 3 dp | Output |
+| **LibreTexts** (added 13 Aug, 3rd pass) | **Pearson (no Yates)** | No | No | **No** — silent throughout | **0.025160759200381078** (χ² to 16 s.f.) | **No** — `dat_13` → 0.6760237497654875, exact to 13 dp | Output |
+| **statpages.info JavaStat** (added 13 Aug, 3rd pass) | prints Pearson, Yates **and** N−1 together | Both shown | **Yes — both conventions, labelled**: minlike **and** Rosner doubling, plus both one-sided tails and the point probability | **No** — silent; leaks `NaN` in the OR CI on zero-cell tables | **0.025 / 0.055 / 0.027**, Fisher **0.054** | **No** — `dat_13` Yates → 0.923 excludes 3 dp (0.924) and 2 dp (0.920); 4 dp not testable at 3 dp | Output |
 | **CUHK 2×2** ⚠️ **GONE** | never characterised | — | — | — | — | — | Site dead since 2019; server-side ASP, so **not recoverable from the archive either** |
 
 ### The rounded-statistic error (the new column)
@@ -387,8 +387,8 @@ Across the project's current data sets the largest relative errors are:
 
 | display precision | worst case | relative error | for contrast, Table A |
 |---|---|---|---|
-| 3 dp (biomath, quantpsy) | `probe_1` Yates, χ² = 0.0093 | **1.4e−3** | 1.2e−4 (Pearson) |
-| 2 dp (VassarStats) | `probe_1` Pearson, χ² = 0.175 | **6.1e−3** | 1.6e−3 (Pearson) |
+| 3 dp (biomath, quantpsy) | `dat_13` Yates, χ² = 0.0093 | **1.4e−3** | 1.2e−4 (Pearson) |
+| 2 dp (VassarStats) | `dat_13` Pearson, χ² = 0.175 | **6.1e−3** | 1.6e−3 (Pearson) |
 
 `dat_02`, with χ² = 20.4, gives only 1.4e−4 at 3 dp — among the *smallest* errors
 in the set, not the largest. The error grows without bound as χ² approaches zero,
@@ -409,15 +409,15 @@ these sites actually print**, with every expected count above 7.6 (so small-coun
 gating cannot trigger) and both p-values far from .05 (so nothing invites a switch to
 Fisher):
 
-- **PROBE-1** `[[7, 11], [10, 12]]`, N = 40 — Pearson χ² = 0.17463638947.
+- **`dat_13`** `[[7, 11], [10, 12]]`, N = 40 — Pearson χ² = 0.17463638947.
   Exact **0.6760** · 4 dp **0.6761** · 3 dp **0.6757** · 2 dp **0.6801**.
-- **PROBE-2** `[[6, 14], [12, 15]]`, N = 47 — Pearson χ² = 1.01443167305.
+- **`dat_14`** `[[6, 14], [12, 15]]`, N = 47 — Pearson χ² = 1.01443167305.
   Exact **0.3138** · 4 dp **0.3139** · 3 dp **0.3139** · 2 dp **0.3149**.
 
-PROBE-1 is the sharp one: all four hypotheses separate at the 4th decimal, which
+`dat_13` is the sharp one: all four hypotheses separate at the 4th decimal, which
 every one of these sites prints. Results:
 
-| site | PROBE-1 Pearson | verdict |
+| site | `dat_13` Pearson | verdict |
 |---|---|---|
 | Statskingdom *(clean control)* | 0.6760237498 | exact ✓ control holds |
 | quantpsy *(affected control)* | 0.67570585 | 3 dp ✓ control holds |
@@ -444,9 +444,9 @@ was unreachable, and VassarStats and CUHK are gone, so none of those could be re
 The defect is therefore real, reproducible and now evidenced on five tables rather than
 one — but it is a minority behaviour, not a general property of web calculators.
 
-**A note on which probe row does the work.** `probe_1` *Pearson* is the sharp
+**A note on which probe row does the work.** `dat_13` *Pearson* is the sharp
 discriminator only for sites printing 4 or more decimal places. For a site printing 3 dp
-it collapses — exact, 4 dp and 3 dp all render as `0.676`. The `probe_1` **Yates** row is
+it collapses — exact, 4 dp and 3 dp all render as `0.676`. The `dat_13` **Yates** row is
 the one that still separates at 3 dp: exact **0.923**, 3 dp **0.924**, 2 dp **0.920**.
 That is what classified statpages.info, and it is worth adding to the §5 protocol for
 any low-precision tool.
@@ -488,7 +488,7 @@ Then enter **Table B `[[8,2],[1,5]]`** to fingerprint the Fisher convention: **0
 
 Optionally add a **zero-cell table `[[10,0],[2,8]]`** to see how each tool handles an empty cell (some refuse, some apply Yates, some drop to Fisher).
 
-**Then add PROBE-1 `[[7,11],[10,12]]`** (added 13 Aug 2026) to test the arithmetic
+**Then add `dat_13` `[[7,11],[10,12]]`** (added 13 Aug 2026) to test the arithmetic
 pipeline rather than the analytic choice. Read the Pearson p:
 
 - **0.6760** → p computed from the full-precision statistic (correct).
@@ -496,7 +496,7 @@ pipeline rather than the analytic choice. Read the Pearson p:
 - **0.6757** → rounded to 3 dp (the biomath/quantpsy defect).
 - **0.6801** → rounded to 2 dp (the VassarStats defect).
 
-**If the site prints only 3 decimal places, read PROBE-1's *Yates* row instead** (added
+**If the site prints only 3 decimal places, read `dat_13`'s *Yates* row instead** (added
 13 Aug, third pass). The Pearson row collapses at 3 dp — exact, 4 dp and 3 dp all print
 `0.676` — whereas Yates still separates:
 
