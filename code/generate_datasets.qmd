@@ -501,15 +501,88 @@ iwalk(test_datasets, function(dat, name) {
 })
 
 
+# write the same data sets again, as 2x2 tables of counts
+#
+# The files above are individual-level: one row per participant. Several
+# packages, and every web calculator in this project, take a contingency table
+# instead and cannot read individual-level rows at all. So each data set is
+# written a second time in that form, alongside its individual-level file and
+# under the same name plus a "_counts" suffix. The two are alternative encodings
+# of one data set, not two data sets.
+#
+# Layout: cond_1 is the row variable, cond_2 the columns, so the file reads in
+# the same cell order as the [[a, b], [c, d]] tables quoted throughout this
+# script and in the methods documents.
+#
+#   cond_1,cond_2_0,cond_2_1
+#   0,23,23
+#   1,1,3
+#
+# is [[23, 23], [1, 3]].
+
+# individual-level rows -> the 2x2 of counts. cond_1 and cond_2 are made factors
+# with both levels declared first, so that a cell containing no observations is
+# written as a 0 rather than dropped: several of these data sets have a zero
+# cell, and a table that silently loses it is a different table.
+as_counts_2x2 <- function(dat) {
+
+  tab <- dat %>%
+    mutate(cond_1 = factor(cond_1, levels = c(0, 1)),
+           cond_2 = factor(cond_2, levels = c(0, 1))) %>%
+    janitor::tabyl(cond_1, cond_2)
+
+  counts <- tibble(cond_1   = as.integer(as.character(tab$cond_1)),
+                   cond_2_0 = as.integer(tab$`0`),
+                   cond_2_1 = as.integer(tab$`1`))
+
+  # a data set that is not a 2x2 has no business being written as one
+  stopifnot(nrow(counts) == 2, ncol(counts) == 3, !anyNA(counts))
+
+  counts
+}
+
+iwalk(test_datasets, function(dat, name) {
+
+  counts <- as_counts_2x2(dat)
+  file   <- file.path(dir_datasets, paste0(name, "_counts.csv"))
+
+  # the counts are a lossless summary of the individual-level data, so they must
+  # account for every row of it
+  if (sum(counts$cond_2_0, counts$cond_2_1) != nrow(dat)) {
+    stop("2x2 counts for '", name, "' do not sum to the ", nrow(dat),
+         " rows of the individual-level data set.")
+  }
+
+  # same reproducibility guard as above: never overwrite a file this script does
+  # not reproduce
+  if (file.exists(file)) {
+    existing <- read_csv(file, show_col_types = FALSE)
+    if (!same_as(counts, existing)) {
+      stop("Generated 2x2 counts for '", name,
+           "' do not match the file already on disk (", file, ").")
+    }
+  }
+
+  write_csv(counts, file)
+
+  if (!same_as(counts, read_csv(file, show_col_types = FALSE))) {
+    stop("2x2 counts for '", name, "' did not round trip through ", file, ".")
+  }
+
+  cat("wrote & verified:", file, "\n")
+})
+
+
 # report any csv left on disk that is no longer in the manifest, so that
 # retired and renamed data sets do not linger and get picked up by something
 # else. deliberately reports rather than deletes: removing data is the user's
-# call, not this script's.
+# call, not this script's. both encodings are checked, since a rename that
+# touched only one of the two is exactly the mistake worth catching.
 
-stale <- setdiff(
-  basename(list.files(dir_datasets, pattern = "\\.csv$", full.names = TRUE)),
-  paste0(names(test_datasets), ".csv")
-)
+expected <- c(paste0(names(test_datasets), ".csv"),
+              paste0(names(test_datasets), "_counts.csv"))
+
+stale <- setdiff(basename(list.files(dir_datasets, pattern = "\\.csv$")), expected)
 
 if (length(stale) > 0) {
   cat("\nNOTE: these csv files are in", dir_datasets,
