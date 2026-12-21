@@ -58,9 +58,10 @@ for — `code/generate_datasets.qmd` documents each one.
 
 - `output_of_recalc.csv` is written by `code/generate_datasets.qmd` and holds
   the p-values {recalc} returns for every test data set in `data/raw/`.
-- `output_of_other_software_1.1.csv` holds the p-values GraphPad Prism, jamovi
-  and JASP return, entered by hand. (`output_of_other_software_1.0.csv` is the
-  superseded earlier version and is not read here.)
+- `output_of_other_software_1.2.csv` holds the p-values GraphPad Prism, jamovi,
+  JASP, Python/SciPy, OpenEpi, epitools, SAS, MATLAB and NCSS return, entered by
+  hand (Python by `code/run_python.py`). (`output_of_other_software_1.0.csv` and
+  `_1.1.csv` are superseded earlier versions and are not read here.)
 - `output_of_web_calculators.csv` holds the p-values free online calculators
   return. It has an extra `source` column because it covers 25 of them. Most
   rows were collected by driving a browser against the live sites on 13 August
@@ -133,7 +134,7 @@ read_results <- function(file) {
 
 results_recalc <- read_results(file.path(dir_results, "output_of_recalc.csv"))
 
-results_other <- read_results(file.path(dir_results, "output_of_other_software_1.1.csv"))
+results_other <- read_results(file.path(dir_results, "output_of_other_software_1.2.csv"))
 
 results_web <- read_results(file.path(dir_results, "output_of_web_calculators.csv"))
 
@@ -152,7 +153,7 @@ difference visible rather than leaving it to be noticed.
 data_sets_recalc <- unique(results_recalc$data_set)
 
 coverage <- bind_rows(
-  results_other %>% distinct(data_set) %>% mutate(file = "output_of_other_software_1.1.csv"),
+  results_other %>% distinct(data_set) %>% mutate(file = "output_of_other_software_1.2.csv"),
   results_web %>% distinct(data_set) %>% mutate(file = "output_of_web_calculators.csv")
 ) %>%
   mutate(matched_in_recalc = data_set %in% data_sets_recalc)
