@@ -19,7 +19,7 @@ Prism was run on the twelve edge-case data sets. Three tests exist in both packa
 
 Prism's one-sided results are excluded because {recalc} reports two-sided p-values only — and its one-sided chi-square and Yates values are simply the two-sided value halved, which `analysis.qmd` checks and shows.
 
-`output_of_other_software_1.1.csv` also carries jamovi and JASP rows. These are not yet mapped onto {recalc}'s method names in `mapping_web`/`mapping_other`, so they do not enter the comparison; `analysis.qmd` lists them as unmatched.
+`output_of_other_software_1.2.csv` also carries jamovi, JASP, Python/SciPy, OpenEpi, epitools, SAS, MATLAB and NCSS rows, and jamovi and JASP now cover `dat_13` and `dat_14` (Prism still does not). These are not yet mapped onto {recalc}'s method names in `mapping_web`/`mapping_other`, so they do not enter the comparison; `analysis.qmd` lists them as unmatched.
 
 ### 2. Online calculators
 
@@ -68,15 +68,21 @@ code/
                           runs recalc::recalc_chisq() on each, writes the p-values
                           to data/results/output_of_recalc.csv
   analysis.qmd            reads the results files and compares them
+  run_python.py           runs the data sets through Python/SciPy, writes
+                          data/results/output_of_python.csv
 data/
   raw/                    two csvs per test data set:
                           dat_01.csv ... dat_14.csv               individual-level
                           dat_01_counts.csv ... dat_14_counts.csv  2x2 of counts
   results/
     output_of_recalc.csv                 p-values from {recalc}
-    output_of_other_software_1.1.csv     p-values from GraphPad Prism, jamovi and
-                                         JASP, entered by hand
-    output_of_other_software_1.0.csv     superseded earlier version of the above
+    output_of_other_software_1.2.csv     p-values from GraphPad Prism, jamovi, JASP,
+                                         Python/SciPy, OpenEpi, epitools, SAS,
+                                         MATLAB and NCSS, entered by hand
+    output_of_other_software_1.1.csv     superseded earlier versions of the above
+    output_of_other_software_1.0.csv
+    output_of_python.csv                 Python/SciPy p-values, written by
+                                         code/run_python.py (also merged into 1.2)
     output_of_web_calculators.csv        p-values reported by online calculators
     output_of_web_calculators_statistics.csv  the test statistics those sites printed
     online-calculators-chisquare-method-comparison.md
@@ -86,6 +92,9 @@ methods/
   web-calculator-collection-provenance.csv  URL, date, settings and notes behind
                                          every collected web-calculator value
   other-software.md                      which packages are covered, and how
+  other-software-divergences.md          divergent values and open checks to investigate
+  analytic-path-coverage.md              which recalc methods software actually uses;
+                                         possible tiers of allowed flexibility
 ```
 
 The results files share a layout: semicolon delimited, one column per data set (column names `dat_01` ... `dat_14`), one row per analysis. The web calculator files have an extra `source` column because they cover many tools. Their `scipy_reference` rows are not a web calculator — they are the independent Python/SciPy values the document uses as its own ground truth.
