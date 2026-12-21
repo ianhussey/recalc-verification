@@ -93,6 +93,8 @@ methods/
                                          every collected web-calculator value
   other-software.md                      which packages are covered, and how
   other-software-divergences.md          divergent values and open checks to investigate
+  analytic-path-coverage.md              which recalc methods software actually uses;
+                                         possible tiers of allowed flexibility
 ```
 
 The results files share a layout: semicolon delimited, one column per data set (column names `dat_01` ... `dat_14`), one row per analysis. The web calculator files have an extra `source` column because they cover many tools. Their `scipy_reference` rows are not a web calculator — they are the independent Python/SciPy values the document uses as its own ground truth.
