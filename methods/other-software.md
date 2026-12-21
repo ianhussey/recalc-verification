@@ -2,6 +2,8 @@
 
 Results go in `data/results/output_of_other_software_1.2.csv` (one row per package and analysis, one column per data set, `dat_01` ... `dat_14`). This list mirrors the "Other software" canvas in the #validation-recalc Slack channel, as last updated on 1 October 2026.
 
+Divergent values and open checks are logged in [`other-software-divergences.md`](other-software-divergences.md).
+
 ## To Do
 
 - Stata: find local access to Stata, or failing this ask Ian to contact Jack Wilkinson / Erik Reinbergs to get someone on their team to do it. (No free access found as of September 2026.)
