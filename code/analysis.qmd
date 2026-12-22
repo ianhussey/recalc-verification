@@ -563,7 +563,8 @@ diagnosis %>%
 
 ```
 
-This accounts for every disagreement. In each case the site's p-value is the
+This accounts for every chi-square disagreement (the one mid-p difference, our SciPy
+reference on Table A, is explained above). In each case the site's p-value is the
 chi-square tail probability of the statistic *as it printed it*, rounded — not
 of the statistic itself. biomath and quantpsy print the statistic to four
 significant digits (5.013) and report the tail of that rounded value;

@@ -6825,7 +6825,7 @@ border: 0;
 </table>
 </div>
 </div>
-<p>This accounts for every disagreement. In each case the site’s p-value is the chi-square tail probability of the statistic <em>as it printed it</em>, rounded — not of the statistic itself. biomath and quantpsy print the statistic to four significant digits (5.013) and report the tail of that rounded value; VassarStats prints three (5.01) and does the same. Statskingdom prints the statistic in full and agrees with {recalc} to ten significant digits.</p>
+<p>This accounts for every chi-square disagreement (the one mid-p difference, our SciPy reference on Table A, is explained above). In each case the site’s p-value is the chi-square tail probability of the statistic <em>as it printed it</em>, rounded — not of the statistic itself. biomath and quantpsy print the statistic to four significant digits (5.013) and report the tail of that rounded value; VassarStats prints three (5.01) and does the same. Statskingdom prints the statistic in full and agrees with {recalc} to ten significant digits.</p>
 <p>So the disagreements are a display-precision artefact in those three sites, not a discrepancy in {recalc}: no site here computes a chi-square p-value that differs from {recalc}’s once the statistic is carried at full precision. The differences are also too small to matter in practice — the largest is 1.7e-03 relative, and none of them flips significance at alpha = .05.</p>
 <p>The reverse limitation is worth stating too. Agreement can only be established to the precision a source reported, so a source that prints two significant digits (Statulator: p = 0.025) cannot distinguish {recalc}‘s value from the rounded-statistic values above. Agreement with such a source is weak evidence; agreement with Statskingdom, MedCalc’s Fisher, or VassarStats’ Fisher — all reported to seven digits or more — is strong.</p>
 </section>
@@ -8070,62 +8070,63 @@ loaded via a namespace (and not attached):
 <span id="cb24-583"><a href="#cb24-583" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-584"><a href="#cb24-584" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb24-585"><a href="#cb24-585" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-586"><a href="#cb24-586" aria-hidden="true" tabindex="-1"></a>This accounts for every disagreement. In each case the site&#39;s p-value is the</span>
-<span id="cb24-587"><a href="#cb24-587" aria-hidden="true" tabindex="-1"></a>chi-square tail probability of the statistic *as it printed it*, rounded — not</span>
-<span id="cb24-588"><a href="#cb24-588" aria-hidden="true" tabindex="-1"></a>of the statistic itself. biomath and quantpsy print the statistic to four</span>
-<span id="cb24-589"><a href="#cb24-589" aria-hidden="true" tabindex="-1"></a>significant digits (5.013) and report the tail of that rounded value;</span>
-<span id="cb24-590"><a href="#cb24-590" aria-hidden="true" tabindex="-1"></a>VassarStats prints three (5.01) and does the same. Statskingdom prints the</span>
-<span id="cb24-591"><a href="#cb24-591" aria-hidden="true" tabindex="-1"></a>statistic in full and agrees with {recalc} to ten significant digits.</span>
-<span id="cb24-592"><a href="#cb24-592" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-593"><a href="#cb24-593" aria-hidden="true" tabindex="-1"></a>So the disagreements are a display-precision artefact in those three sites, not</span>
-<span id="cb24-594"><a href="#cb24-594" aria-hidden="true" tabindex="-1"></a>a discrepancy in {recalc}: no site here computes a chi-square p-value that</span>
-<span id="cb24-595"><a href="#cb24-595" aria-hidden="true" tabindex="-1"></a>differs from {recalc}&#39;s once the statistic is carried at full precision. The</span>
-<span id="cb24-596"><a href="#cb24-596" aria-hidden="true" tabindex="-1"></a>differences are also too small to matter in practice — the largest is 1.7e-03</span>
-<span id="cb24-597"><a href="#cb24-597" aria-hidden="true" tabindex="-1"></a>relative, and none of them flips significance at alpha = .05.</span>
-<span id="cb24-598"><a href="#cb24-598" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-599"><a href="#cb24-599" aria-hidden="true" tabindex="-1"></a>The reverse limitation is worth stating too. Agreement can only be established</span>
-<span id="cb24-600"><a href="#cb24-600" aria-hidden="true" tabindex="-1"></a>to the precision a source reported, so a source that prints two significant</span>
-<span id="cb24-601"><a href="#cb24-601" aria-hidden="true" tabindex="-1"></a>digits (Statulator: p = 0.025) cannot distinguish {recalc}&#39;s value from the</span>
-<span id="cb24-602"><a href="#cb24-602" aria-hidden="true" tabindex="-1"></a>rounded-statistic values above. Agreement with such a source is weak evidence;</span>
-<span id="cb24-603"><a href="#cb24-603" aria-hidden="true" tabindex="-1"></a>agreement with Statskingdom, MedCalc&#39;s Fisher, or VassarStats&#39; Fisher — all</span>
-<span id="cb24-604"><a href="#cb24-604" aria-hidden="true" tabindex="-1"></a>reported to seven digits or more — is strong.</span>
-<span id="cb24-605"><a href="#cb24-605" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-606"><a href="#cb24-606" aria-hidden="true" tabindex="-1"></a><span class="fu"># Overall summary</span></span>
-<span id="cb24-607"><a href="#cb24-607" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-610"><a href="#cb24-610" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-611"><a href="#cb24-611" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
-<span id="cb24-612"><a href="#cb24-612" aria-hidden="true" tabindex="-1"></a>  comparison_other <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">comparison =</span> <span class="st">&quot;Prism, jamovi and JASP&quot;</span>),</span>
-<span id="cb24-613"><a href="#cb24-613" aria-hidden="true" tabindex="-1"></a>  comparison_web <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">comparison =</span> <span class="st">&quot;online calculators&quot;</span>)</span>
-<span id="cb24-614"><a href="#cb24-614" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb24-615"><a href="#cb24-615" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n_comparisons =</span> <span class="fu">n</span>(),</span>
-<span id="cb24-616"><a href="#cb24-616" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_sources =</span> <span class="fu">n_distinct</span>(<span class="fu">coalesce</span>(source, <span class="st">&quot;GraphPad Prism&quot;</span>)),</span>
-<span id="cb24-617"><a href="#cb24-617" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_tests =</span> <span class="fu">n_distinct</span>(test),</span>
-<span id="cb24-618"><a href="#cb24-618" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_agree =</span> <span class="fu">sum</span>(agree),</span>
-<span id="cb24-619"><a href="#cb24-619" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_disagree =</span> <span class="fu">sum</span>(<span class="sc">!</span>agree),</span>
-<span id="cb24-620"><a href="#cb24-620" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_disagree_on_significance =</span> <span class="fu">sum</span>(<span class="sc">!</span>agree_on_significance),</span>
-<span id="cb24-621"><a href="#cb24-621" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> comparison) <span class="sc">%&gt;%</span></span>
-<span id="cb24-622"><a href="#cb24-622" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb24-623"><a href="#cb24-623" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_classic</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb24-624"><a href="#cb24-624" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-625"><a href="#cb24-625" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-626"><a href="#cb24-626" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-629"><a href="#cb24-629" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-630"><a href="#cb24-630" aria-hidden="true" tabindex="-1"></a>n_total <span class="ot">&lt;-</span> <span class="fu">nrow</span>(comparison_other) <span class="sc">+</span> <span class="fu">nrow</span>(comparison_web)</span>
-<span id="cb24-631"><a href="#cb24-631" aria-hidden="true" tabindex="-1"></a>n_disagree_total <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span>comparison_other<span class="sc">$</span>agree) <span class="sc">+</span> <span class="fu">sum</span>(<span class="sc">!</span>comparison_web<span class="sc">$</span>agree)</span>
-<span id="cb24-632"><a href="#cb24-632" aria-hidden="true" tabindex="-1"></a>n_disagree_sig_total <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span>comparison_other<span class="sc">$</span>agree_on_significance) <span class="sc">+</span></span>
-<span id="cb24-633"><a href="#cb24-633" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(<span class="sc">!</span>comparison_web<span class="sc">$</span>agree_on_significance)</span>
-<span id="cb24-634"><a href="#cb24-634" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-635"><a href="#cb24-635" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-636"><a href="#cb24-636" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-637"><a href="#cb24-637" aria-hidden="true" tabindex="-1"></a>Across <span class="in">`r n_total`</span> comparisons, {recalc} differs from another implementation in</span>
-<span id="cb24-638"><a href="#cb24-638" aria-hidden="true" tabindex="-1"></a><span class="in">`r n_disagree_total`</span> case(s) at the precision that implementation reported, and</span>
-<span id="cb24-639"><a href="#cb24-639" aria-hidden="true" tabindex="-1"></a>in <span class="in">`r n_disagree_sig_total`</span> case(s) about significance at alpha = .05.</span>
-<span id="cb24-640"><a href="#cb24-640" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-641"><a href="#cb24-641" aria-hidden="true" tabindex="-1"></a><span class="fu"># Session info</span></span>
-<span id="cb24-642"><a href="#cb24-642" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-645"><a href="#cb24-645" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-646"><a href="#cb24-646" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
-<span id="cb24-647"><a href="#cb24-647" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb24-586"><a href="#cb24-586" aria-hidden="true" tabindex="-1"></a>This accounts for every chi-square disagreement (the one mid-p difference, our SciPy</span>
+<span id="cb24-587"><a href="#cb24-587" aria-hidden="true" tabindex="-1"></a>reference on Table A, is explained above). In each case the site&#39;s p-value is the</span>
+<span id="cb24-588"><a href="#cb24-588" aria-hidden="true" tabindex="-1"></a>chi-square tail probability of the statistic *as it printed it*, rounded — not</span>
+<span id="cb24-589"><a href="#cb24-589" aria-hidden="true" tabindex="-1"></a>of the statistic itself. biomath and quantpsy print the statistic to four</span>
+<span id="cb24-590"><a href="#cb24-590" aria-hidden="true" tabindex="-1"></a>significant digits (5.013) and report the tail of that rounded value;</span>
+<span id="cb24-591"><a href="#cb24-591" aria-hidden="true" tabindex="-1"></a>VassarStats prints three (5.01) and does the same. Statskingdom prints the</span>
+<span id="cb24-592"><a href="#cb24-592" aria-hidden="true" tabindex="-1"></a>statistic in full and agrees with {recalc} to ten significant digits.</span>
+<span id="cb24-593"><a href="#cb24-593" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-594"><a href="#cb24-594" aria-hidden="true" tabindex="-1"></a>So the disagreements are a display-precision artefact in those three sites, not</span>
+<span id="cb24-595"><a href="#cb24-595" aria-hidden="true" tabindex="-1"></a>a discrepancy in {recalc}: no site here computes a chi-square p-value that</span>
+<span id="cb24-596"><a href="#cb24-596" aria-hidden="true" tabindex="-1"></a>differs from {recalc}&#39;s once the statistic is carried at full precision. The</span>
+<span id="cb24-597"><a href="#cb24-597" aria-hidden="true" tabindex="-1"></a>differences are also too small to matter in practice — the largest is 1.7e-03</span>
+<span id="cb24-598"><a href="#cb24-598" aria-hidden="true" tabindex="-1"></a>relative, and none of them flips significance at alpha = .05.</span>
+<span id="cb24-599"><a href="#cb24-599" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-600"><a href="#cb24-600" aria-hidden="true" tabindex="-1"></a>The reverse limitation is worth stating too. Agreement can only be established</span>
+<span id="cb24-601"><a href="#cb24-601" aria-hidden="true" tabindex="-1"></a>to the precision a source reported, so a source that prints two significant</span>
+<span id="cb24-602"><a href="#cb24-602" aria-hidden="true" tabindex="-1"></a>digits (Statulator: p = 0.025) cannot distinguish {recalc}&#39;s value from the</span>
+<span id="cb24-603"><a href="#cb24-603" aria-hidden="true" tabindex="-1"></a>rounded-statistic values above. Agreement with such a source is weak evidence;</span>
+<span id="cb24-604"><a href="#cb24-604" aria-hidden="true" tabindex="-1"></a>agreement with Statskingdom, MedCalc&#39;s Fisher, or VassarStats&#39; Fisher — all</span>
+<span id="cb24-605"><a href="#cb24-605" aria-hidden="true" tabindex="-1"></a>reported to seven digits or more — is strong.</span>
+<span id="cb24-606"><a href="#cb24-606" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-607"><a href="#cb24-607" aria-hidden="true" tabindex="-1"></a><span class="fu"># Overall summary</span></span>
+<span id="cb24-608"><a href="#cb24-608" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-611"><a href="#cb24-611" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb24-612"><a href="#cb24-612" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb24-613"><a href="#cb24-613" aria-hidden="true" tabindex="-1"></a>  comparison_other <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">comparison =</span> <span class="st">&quot;Prism, jamovi and JASP&quot;</span>),</span>
+<span id="cb24-614"><a href="#cb24-614" aria-hidden="true" tabindex="-1"></a>  comparison_web <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">comparison =</span> <span class="st">&quot;online calculators&quot;</span>)</span>
+<span id="cb24-615"><a href="#cb24-615" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb24-616"><a href="#cb24-616" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n_comparisons =</span> <span class="fu">n</span>(),</span>
+<span id="cb24-617"><a href="#cb24-617" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_sources =</span> <span class="fu">n_distinct</span>(<span class="fu">coalesce</span>(source, <span class="st">&quot;GraphPad Prism&quot;</span>)),</span>
+<span id="cb24-618"><a href="#cb24-618" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_tests =</span> <span class="fu">n_distinct</span>(test),</span>
+<span id="cb24-619"><a href="#cb24-619" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_agree =</span> <span class="fu">sum</span>(agree),</span>
+<span id="cb24-620"><a href="#cb24-620" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_disagree =</span> <span class="fu">sum</span>(<span class="sc">!</span>agree),</span>
+<span id="cb24-621"><a href="#cb24-621" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_disagree_on_significance =</span> <span class="fu">sum</span>(<span class="sc">!</span>agree_on_significance),</span>
+<span id="cb24-622"><a href="#cb24-622" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> comparison) <span class="sc">%&gt;%</span></span>
+<span id="cb24-623"><a href="#cb24-623" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb24-624"><a href="#cb24-624" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_classic</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb24-625"><a href="#cb24-625" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-626"><a href="#cb24-626" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb24-627"><a href="#cb24-627" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-630"><a href="#cb24-630" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb24-631"><a href="#cb24-631" aria-hidden="true" tabindex="-1"></a>n_total <span class="ot">&lt;-</span> <span class="fu">nrow</span>(comparison_other) <span class="sc">+</span> <span class="fu">nrow</span>(comparison_web)</span>
+<span id="cb24-632"><a href="#cb24-632" aria-hidden="true" tabindex="-1"></a>n_disagree_total <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span>comparison_other<span class="sc">$</span>agree) <span class="sc">+</span> <span class="fu">sum</span>(<span class="sc">!</span>comparison_web<span class="sc">$</span>agree)</span>
+<span id="cb24-633"><a href="#cb24-633" aria-hidden="true" tabindex="-1"></a>n_disagree_sig_total <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span>comparison_other<span class="sc">$</span>agree_on_significance) <span class="sc">+</span></span>
+<span id="cb24-634"><a href="#cb24-634" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(<span class="sc">!</span>comparison_web<span class="sc">$</span>agree_on_significance)</span>
+<span id="cb24-635"><a href="#cb24-635" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-636"><a href="#cb24-636" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb24-637"><a href="#cb24-637" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-638"><a href="#cb24-638" aria-hidden="true" tabindex="-1"></a>Across <span class="in">`r n_total`</span> comparisons, {recalc} differs from another implementation in</span>
+<span id="cb24-639"><a href="#cb24-639" aria-hidden="true" tabindex="-1"></a><span class="in">`r n_disagree_total`</span> case(s) at the precision that implementation reported, and</span>
+<span id="cb24-640"><a href="#cb24-640" aria-hidden="true" tabindex="-1"></a>in <span class="in">`r n_disagree_sig_total`</span> case(s) about significance at alpha = .05.</span>
+<span id="cb24-641"><a href="#cb24-641" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-642"><a href="#cb24-642" aria-hidden="true" tabindex="-1"></a><span class="fu"># Session info</span></span>
+<span id="cb24-643"><a href="#cb24-643" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-646"><a href="#cb24-646" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb24-647"><a href="#cb24-647" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb24-648"><a href="#cb24-648" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
