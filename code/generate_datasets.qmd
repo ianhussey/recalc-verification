@@ -213,7 +213,7 @@ test_dat_05 <- tibble(
 # analytic choice changes the conclusion:
 #
 #   pearson .0543  yates .1044  n1 .0568  G .0491
-#   fisher .0742   fisher_doubling .1010  midp .0547  midp_sas .0620
+#   fisher .0742   fisher_doubling .1010  midp .0620  midp_sas .0547
 #
 #   VERDICT FLIPS AT alpha = .05: 8 of 36. The likelihood-ratio G test is the
 #   only method below .05 -- so this table separates a G-test implementation
@@ -292,7 +292,7 @@ test_dat_08 <- tibble_from_2x2(8, 2, 1, 5)
 #
 #   pearson .0490 (significant)   n1 .0532 (NOT significant)
 #   yates .1127   G .0453   fisher .0671   fisher_doubling .1107
-#   midp .0435    midp_sas .0636
+#   midp .0636    midp_sas .0435
 #   VERDICT FLIPS: 18 of 36.   DISTINCT p AT 3 dp: 9 of 9.
 #
 # Why it is needed: MedCalc uses the N-1 chi-square, and Table A cannot expose
@@ -310,7 +310,7 @@ test_dat_09 <- tibble_from_2x2(3, 9, 10, 6)
 #
 #   G .0482 (significant)   pearson .0521 (NOT significant)
 #   yates .1167   n1 .0562   fisher .0717   fisher_doubling .1146
-#   midp .0476    midp_sas .0665
+#   midp .0665    midp_sas .0476
 #   VERDICT FLIPS: 14 of 36.
 #
 # Why it is needed: the likelihood-ratio G test is the one {recalc} method with
@@ -329,7 +329,7 @@ test_dat_10 <- tibble_from_2x2(3, 9, 11, 7)
 # [[4, 4], [12, 1]], N = 21, min expected 1.90.
 #
 #   fisher minlike .0475 (significant)   fisher doubling .0949 (NOT)
-#   midp .0251 (significant)             midp_sas .0502 (NOT)
+#   midp .0502 (NOT)                     midp_sas .0251 (significant)
 #   pearson .0271   yates .0924   n1 .0310   G .0267
 #   VERDICT FLIPS: 20 of 36.
 #
@@ -350,11 +350,11 @@ test_dat_11 <- tibble_from_2x2(4, 4, 12, 1)
 # [[3, 8], [8, 3]], N = 22, min expected 5.50.
 #
 #   pearson .0330   yates .0881   n1 .0373   G .0299
-#   fisher .0861    fisher_doubling .0861   midp .0668   midp_sas .0475
-#   VERDICT FLIPS: 20 of 36, all expected counts >= 5.
+#   fisher .0861    fisher_doubling .0861   midp .0475   midp_sas .0475
+#   VERDICT FLIPS: 18 of 36, all expected counts >= 5.
 #
 # Why it is needed, two reasons:
-#   1. It ties Table A's 20 verdict flips while keeping every expected count
+#   1. It has nearly as many verdict flips as Table A (20) while keeping every expected count
 #      above 5, so no calculator can decline to compute a chi-square for it.
 #   2. Its margins are symmetric, so the table has exactly one equally probable
 #      mirror table. That is the structure needed to probe the unexplained
@@ -396,7 +396,7 @@ test_dat_12 <- tibble_from_2x2(3, 8, 8, 3)
 #     exact 0.923  | 4 dp 0.923  | 3 dp 0.924  | 2 dp 0.920
 #
 # Full reference values (Pearson, Yates, N-1, G, Fisher minlike, Fisher
-# doubling, mid-p, mid-p SAS):
+# doubling, mid-p SAS, mid-p):
 #   dat_13  .6760 .9232 .6799 .6757 .7547 .9247 .6387 .6928
 #   dat_14  .3138 .4816 .3190 .3109 .3739 .4835 .3001 .3360
 # ============================================================
