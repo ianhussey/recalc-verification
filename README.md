@@ -6,12 +6,12 @@ For a 2x2 table there is no single "chi-square test". Implementations differ in 
 
 ## Results
 
-206 comparisons in total. {recalc} matches every other implementation to the precision that implementation reports, with 25 exceptions traced below to rounding in the *other* tool. **Nothing disagrees about significance at alpha = .05.**
+206 comparisons in total. {recalc} matches every other implementation to the precision that implementation reports, with 26 exceptions, traced below: 25 to rounding in the *other* tool, and one to a different definition of the mid-p in our own SciPy reference. **Nothing disagrees about significance at alpha = .05.**
 
 | comparison | sources | tests | data sets | comparisons | disagreements |
 |---|---|---|---|---|---|
 | GraphPad Prism | 1 | 3 | `dat_01`-`dat_12` | 36 | 1 |
-| Online calculators | 24 | 8 | `dat_01`-`dat_08`, `dat_13`, `dat_14` | 170 | 24 |
+| Online calculators | 24 | 8 | `dat_01`-`dat_08`, `dat_13`, `dat_14` | 170 | 25 |
 
 ### 1. GraphPad Prism
 
@@ -27,7 +27,7 @@ Prism's one-sided results are excluded because {recalc} reports two-sided p-valu
 
 Which of {recalc}'s Fisher outputs is which convention was established empirically from Table B (`dat_08`), where the conventions diverge: `fisher` = minlike, `fisher_central` = doubling, `fisher_midp_sas` = the mid-p value used in the comparison document.
 
-The disagreements are all on the chi-square tests, and none is a {recalc} error: those sites compute the p-value from a *rounded* test statistic rather than from the one they computed. `analysis.qmd` demonstrates this directly by recomputing the chi-square tail probability from each site's own printed statistic, and classifies every source as computing p from the full-precision statistic or from the rounded statistic it displays. quantpsy is the clearest case; libretexts and statskingdom come out "mixed" and are the extreme-tail approximation discussed in the analysis rather than the rounding defect.
+All but one of the disagreements are on the chi-square tests, and none is a {recalc} error. The exception is our SciPy reference's mid-p on Table A, which subtracts half the probability of the observed table only, not of the table tied with it, as SAS and {recalc} do. For the rest, those sites compute the p-value from a *rounded* test statistic rather than from the one they computed. `analysis.qmd` demonstrates this directly by recomputing the chi-square tail probability from each site's own printed statistic, and classifies every source as computing p from the full-precision statistic or from the rounded statistic it displays. quantpsy is the clearest case; libretexts and statskingdom come out "mixed" and are the extreme-tail approximation discussed in the analysis rather than the rounding defect.
 
 ## Test data sets
 

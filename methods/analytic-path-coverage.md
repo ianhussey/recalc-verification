@@ -17,14 +17,13 @@ Each of {recalc}'s nine 2x2 methods was compared with every two-sided p-value ro
 | `recalc_likelihood_ratio` | 6 | jamovi, JASP, SciPy, SAS, NCSS; no web calculator |
 | `recalc_fisher_central` (doubling) | 4 | OpenEpi, statpages |
 | `recalc_fisher_midp` | 2 | OpenEpi only |
-| `recalc_fisher_midp_sas` | 0 (software) | only our own SciPy reference matches on all data sets. SAS matches on 10 of 14 and equals `recalc_fisher_midp` on the other 4; unresolved, see `other-software-divergences.md` |
+| `recalc_fisher_midp_sas` | 1 | SAS, on all 14 data sets (since {recalc} 0.8.10; see item 5 in `other-software-divergences.md`). Our own SciPy reference uses a variant that differs when tables tie |
 | `recalc_wald_z` (unpooled) | 0 | nothing. jamovi's "z test" and NCSS's "Wald z" are the pooled z, identical to Pearson. Also the most extreme path: 3.7e-19 on `dat_03` where all others give about 0.08; `NA` on `dat_04` |
 
 ## Accommodated by {recalc} but not observed in the wild
 
 - **Unpooled Wald z** (`recalc_wald_z`). No package or calculator tested returns it as a test of a 2x2 table. The unpooled SE is standard for a confidence interval on a risk difference, so an author could plausibly have computed it by hand, but nothing tested makes it the default or even an option.
-- **SAS-style mid-p** (`recalc_fisher_midp_sas`). Not confirmed by any software yet, including SAS itself. Depends on resolving item 5 in `other-software-divergences.md`.
-- Near-misses: the plain mid-p (OpenEpi only) and Fisher doubling (OpenEpi, statpages) are observed, but rarely.
+- Near-misses: the plain mid-p (OpenEpi only), the SAS mid-p (SAS only) and Fisher doubling (OpenEpi, statpages) are observed, but rarely.
 
 ## Used in the wild but not accommodated by {recalc}
 
@@ -39,8 +38,8 @@ Candidates to consider adding, or at least to detect and name:
 ## Possible tiers
 
 1. **Common practice**: what common software returns by default or prominently. Probably Pearson, Yates, Fisher minlike.
-2. **Available in software**: an option in at least one real package. N-1 / Mantel-Haenszel chi-square, likelihood ratio G, Fisher doubling, plain mid-p.
-3. **Defensible but not observed**: would need hand computation. Unpooled Wald z; probably SAS-style mid-p.
+2. **Available in software**: an option in at least one real package. N-1 / Mantel-Haenszel chi-square, likelihood ratio G, Fisher doubling, plain mid-p, SAS mid-p.
+3. **Defensible but not observed**: would need hand computation. Unpooled Wald z.
 4. **Known defects observed in the wild** (if added): rounded-statistic p, double rounding, Edwards correction, point probability.
 
 Why this might matter: every extra path widens the range of p-values {recalc} treats as consistent, which lowers its sensitivity to genuine errors. A reported p that is reproducible only by a tier 3 path is much weaker reassurance than a Pearson or Fisher match, and could be reported as such (e.g. "consistent only under an unusual analytic path") rather than as a clean pass. A tier 4 match is arguably evidence *of* an error, just an explainable one.

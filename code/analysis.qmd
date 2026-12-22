@@ -387,10 +387,17 @@ value and `recalc_fisher_central` the doubling value.
 
 The two mid-p variants needed more care, because "mid-p" alone does not identify
 a quantity — a mid-p can be built on either base convention. `recalc_fisher_midp_sas`
-is the minlike-based mid-p (minlike minus half the point probability;
-Table B = 0.02316) and `recalc_fisher_midp` is the doubling-based one (doubling
+is the minlike-based mid-p (minlike minus half the probability of every table
+as probable as the observed one; Table B = 0.02316) and `recalc_fisher_midp` is the doubling-based one (doubling
 minus the whole point probability, since doubling subtracts the half twice over;
 Table B = 0.02535). Both are correct mid-p values of different conventions.
+
+A third variant differs only when another table is exactly as probable as the
+observed one: subtracting half the probability of the observed table alone. SAS
+does not do this, and {recalc} has not since 0.8.10, but our own SciPy reference
+does. It therefore differs from {recalc} on Table A (0.04255 against 0.03154),
+where the margins are symmetric. That is a property of the reference, not an
+error in either.
 
 This matters for the data rather than being a nicety. The comparison document's
 SciPy reference and OpenEpi both label their column "mid-p", but the document's
@@ -556,7 +563,8 @@ diagnosis %>%
 
 ```
 
-This accounts for every disagreement. In each case the site's p-value is the
+This accounts for every chi-square disagreement (the one mid-p difference, our SciPy
+reference on Table A, is explained above). In each case the site's p-value is the
 chi-square tail probability of the statistic *as it printed it*, rounded — not
 of the statistic itself. biomath and quantpsy print the statistic to four
 significant digits (5.013) and report the tail of that rounded value;
